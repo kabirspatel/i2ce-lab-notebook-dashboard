@@ -1,4 +1,4 @@
-const STORAGE_KEY = "i2ce-research-notebook-v3";
+const STORAGE_KEY = "i2ce-research-notebook-v4";
 const TODAY = "2026-06-19";
 
 const seedState = {
@@ -388,11 +388,167 @@ const seedState = {
   ],
 };
 
+seedState.projects.push({
+  id: "PRJ-004",
+  program: "Circular Biopolymers",
+  title: "Enzyme-Enabled Blend Mechanical Screening",
+  pi: "Dr. Patel",
+  team: "Materials Modeling",
+  aim: "Aim 1 · Predict and validate mechanical property windows",
+  workPackage: "WP 1.1 · ROM screening and coupon validation",
+  priority: 2,
+});
+
+seedState.labs.push(
+  {
+    id: "LAB-004",
+    name: "Virtual Materials Lab",
+    shortName: "VML",
+    site: "Digital Core",
+    room: "Model workspace / ROM pipeline",
+    type: "Virtual lab",
+    access: "Project members",
+    instruments: ["ROM calculator", "Parameter registry", "Versioned workflow runner"],
+    issue: "No active issues",
+  },
+  {
+    id: "LAB-005",
+    name: "Mechanical Testing Lab",
+    shortName: "MTL",
+    site: "Research Hall",
+    room: "R1 / Bay 3",
+    type: "Physical lab",
+    access: "Mechanical testing training",
+    instruments: ["Universal testing machine", "DSC", "Density balance"],
+    issue: "Coupon conditioning log due before next run",
+  },
+);
+
+seedState.notebooks.push({
+  id: "NB-004",
+  projectId: "PRJ-004",
+  title: "Blend prediction and validation notebook",
+  owner: "Materials Modeling",
+  color: "#668b9c",
+});
+
+seedState.protocols = [
+  { id: "PROT-ROM-01", version: "1.4", mode: "IN_SILICO", title: "Rule-of-mixtures mechanical prediction", owner: "Materials Modeling", fields: ["Composition", "Density", "Voigt/Reuss bounds", "Fox Tg"] },
+  { id: "PROT-MECH-03", version: "2.1", mode: "REAL_LAB", title: "Tensile test for blend coupons", owner: "Mechanical Testing", fields: ["Sample geometry", "Conditioning", "Instrument settings", "Replicates"] },
+  { id: "PROT-VAL-02", version: "1.2", mode: "BRIDGE", title: "Prediction-to-measurement validation", owner: "Research Quality", fields: ["Linked entries", "Shared variables", "Agreement", "Next action"] },
+];
+
+const matrixSystems = [
+  { key: "MIX-M002", mix: "M002", system: "PLA / TPS", composition: "79.5 / 19.5 wt% + 1 wt% enzyme", density: 1.247, modulusLow: 1470, modulusHigh: 2910, tensileLow: 17.6, tensileHigh: 41.2, tg: 31.8, measuredModulus: 2350, measuredTensile: 38.4, agreement: "Yes" },
+  { key: "MIX-M003", mix: "M003", system: "PLA / TPS", composition: "69.5 / 29.5 wt% + 1 wt% enzyme", density: 1.251, modulusLow: 1170, modulusHigh: 2610, tensileLow: 13.8, tensileHigh: 36.7, tg: 19.6, measuredModulus: 2140, measuredTensile: 34.1, agreement: "Yes" },
+  { key: "MIX-M004", mix: "M004", system: "PLA / TPS", composition: "59.5 / 39.5 wt% + 1 wt% enzyme", density: 1.255, modulusLow: 960, modulusHigh: 2310, tensileLow: 11.3, tensileHigh: 32.3, tg: 8.1, measuredModulus: null, measuredTensile: null, agreement: "Pending" },
+  { key: "MIX-M006", mix: "M006", system: "PLA / PBAT", composition: "79.5 / 19.5 wt% + 1 wt% enzyme", density: 1.239, modulusLow: 320, modulusHigh: 2810, tensileLow: 38.5, tensileHigh: 43.9, tg: 31.2, measuredModulus: null, measuredTensile: null, agreement: "Pending" },
+];
+
+matrixSystems.forEach((row, index) => {
+  const experimentNumber = 8 + index;
+  seedState.experiments.push({
+    id: `EXP-${String(experimentNumber).padStart(3, "0")}`,
+    projectId: "PRJ-004",
+    labId: row.measuredModulus ? "LAB-005" : "LAB-004",
+    title: `${row.mix} mechanical prediction and validation`,
+    owner: index % 2 ? "Avery Morgan" : "Kabir Patel",
+    group: "Materials Modeling",
+    mode: row.measuredModulus ? "BRIDGE" : "IN_SILICO",
+    status: row.measuredModulus ? "Accomplished" : "Protocol Ready",
+    dueDate: `2026-06-${20 + index}`,
+    accomplishedDate: row.measuredModulus ? `2026-06-${17 + index}` : "",
+    updatedAt: `2026-06-19T${10 + index}:00:00`,
+  });
+
+  const base = {
+    notebookId: "NB-004",
+    projectId: "PRJ-004",
+    experimentId: `EXP-${String(experimentNumber).padStart(3, "0")}`,
+    recordKey: row.key,
+    runNumber: 1,
+    tags: ["cluster-2a", "rom-mechanical", row.system.toLowerCase().replaceAll(" / ", "-")],
+    sampleSystem: row.system,
+    composition: row.composition,
+    date: `2026-06-${15 + index}`,
+    researcher: index % 2 ? "Avery Morgan" : "Kabir Patel",
+    hypothesis: "The measured property will fall inside the model-derived screening window.",
+    successCriterion: "Inputs, assumptions, protocol version, outputs, and linked evidence are traceable by Record ID.",
+    observations: "Enzyme loading is recorded but excluded from mechanical bounds where a constituent property is unavailable.",
+    confidentiality: "Internal",
+    aiUse: "None",
+    reviewer: row.measuredModulus ? "Dr. Patel" : "",
+    ipFlag: false,
+    signed: Boolean(row.measuredModulus),
+    reviewed: Boolean(row.measuredModulus),
+    locked: Boolean(row.measuredModulus),
+    status: row.measuredModulus ? "Locked" : "Draft",
+    version: 1,
+    amendmentOf: "",
+    updatedAt: `2026-06-19T${10 + index}:00:00`,
+  };
+  const virtualId = `ENT-${String(7 + index * 3).padStart(3, "0")}`;
+  seedState.entries.push({
+    ...base,
+    id: virtualId,
+    mode: "IN_SILICO",
+    title: `${row.mix} ROM mechanical prediction`,
+    objective: `Predict density, modulus, tensile, and Tg ranges for ${row.system}.`,
+    procedure: "Converted component mass fractions to volume fractions, calculated Voigt upper and Reuss lower bounds, and applied the Fox relation in kelvin for Tg.",
+    results: `Density ${row.density} g/cm³; modulus ${row.modulusLow}–${row.modulusHigh} MPa; tensile ${row.tensileLow}–${row.tensileHigh} MPa; Tg ${row.tg} °C.`,
+    conclusion: row.measuredModulus ? "Release the prediction to the real-lab protocol and compare measured values." : "Prediction is ready; schedule coupon fabrication and testing.",
+    rawData: ["Cluster2A_ROM_Mechanical.xlsx"],
+    analysisFiles: ["rom-mechanical-calculation.json"],
+    imageFiles: [],
+    protocolId: "PROT-ROM-01",
+    protocolVersion: "1.4",
+    manifestId: `MAN-${String(7 + index * 3).padStart(3, "0")}`,
+    modeData: { environment: "Notebook ROM calculator v1.4", codeVersion: "rom-model@1.4", method: "Volume fraction + Voigt/Reuss + Fox", inputs: row.composition, prediction: "Measured properties should fall within the calculated screening bounds.", predicted: { density: row.density, modulusLow: row.modulusLow, modulusHigh: row.modulusHigh, tensileLow: row.tensileLow, tensileHigh: row.tensileHigh, tg: row.tg } },
+  });
+  if (!row.measuredModulus) return;
+  const realId = `ENT-${String(8 + index * 3).padStart(3, "0")}`;
+  seedState.entries.push({
+    ...base,
+    id: realId,
+    mode: "REAL_LAB",
+    title: `${row.mix} coupon mechanical test`,
+    objective: `Measure mechanical properties for the ${row.system} blend using the reusable coupon protocol.`,
+    procedure: "Conditioned coupons, verified dimensions, ran tensile replicates on the calibrated universal testing machine, and retained the original machine export.",
+    results: `Measured modulus ${row.measuredModulus} MPa and tensile strength ${row.measuredTensile} MPa.`,
+    conclusion: "Measurements are ready for comparison with the linked virtual prediction.",
+    rawData: [`${row.mix.toLowerCase()}-tensile.csv`],
+    analysisFiles: [`${row.mix.toLowerCase()}-mechanical-summary.xlsx`],
+    imageFiles: [`${row.mix.toLowerCase()}-coupon-setup.jpg`],
+    protocolId: "PROT-MECH-03",
+    protocolVersion: "2.1",
+    manifestId: `MAN-${String(8 + index * 3).padStart(3, "0")}`,
+    modeData: { materials: `${row.system}; ${row.composition}`, instrumentSettings: "UTM; 5 mm/min; calibrated 2026-06-12", safety: "Mechanical testing training; eye protection", conditions: "23 °C; 50% RH; conditioned 48 h", measured: { density: row.density, modulus: row.measuredModulus, tensile: row.measuredTensile, elongation: null, tg: null, tm: null } },
+  });
+  seedState.entries.push({
+    ...base,
+    id: `ENT-${String(9 + index * 3).padStart(3, "0")}`,
+    mode: "BRIDGE",
+    title: `${row.mix} virtual-to-real validation`,
+    objective: "Compare the model prediction with the linked real-lab evidence and document the decision.",
+    procedure: "Joined both entries by Record ID, compared shared properties using the protocol acceptance rule, and recorded model limitations.",
+    results: `Measured modulus and tensile strength are within the predicted screening bounds.`,
+    conclusion: "The ROM screen is suitable for composition triage; retain measured data as the decision-grade record.",
+    rawData: [`${row.mix.toLowerCase()}-validation.json`],
+    analysisFiles: [`${row.mix.toLowerCase()}-comparison.html`],
+    imageFiles: [],
+    protocolId: "PROT-VAL-02",
+    protocolVersion: "1.2",
+    manifestId: `MAN-${String(9 + index * 3).padStart(3, "0")}`,
+    modeData: { linkedVirtualEntryId: virtualId, linkedRealEntryId: realId, sharedVariable: "Modulus and tensile strength", expectedDirection: "Within bounds", observedDirection: "Within bounds", agreement: row.agreement, notes: "Both measured endpoints fall inside the screening range. Constituent interaction and enzyme effects remain outside the simple ROM model." },
+  });
+});
+
 const pageTitles = {
   home: "Home",
   notebooks: "Notebooks",
   editor: "Notebook entry",
   roadmap: "Experiment roadmap",
+  matrix: "Experiment matrix",
   labs: "Labs and workspaces",
   people: "People and groups",
   governance: "Data, review, and security",
@@ -403,6 +559,7 @@ let activeView = "home";
 let selectedNotebookId = "all";
 let selectedEntryId = state.entries[0]?.id || "";
 let amendmentSourceId = "";
+let selectedMatrixRecordKey = "MIX-M002";
 let toastTimer;
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -416,9 +573,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
 function loadState() {
   const raw = window.localStorage.getItem(STORAGE_KEY);
-  if (!raw) return structuredClone(seedState);
+  if (!raw) {
+    const seeded = structuredClone(seedState);
+    seeded.entries.forEach(normalizeEntry);
+    return seeded;
+  }
   try {
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    parsed.protocols ||= structuredClone(seedState.protocols);
+    parsed.entries.forEach(normalizeEntry);
+    return parsed;
   } catch {
     return structuredClone(seedState);
   }
@@ -512,16 +676,28 @@ function wireEditor() {
   });
   form.addEventListener("change", updateEntryCompleteness);
 
+  document.getElementById("editorMode").addEventListener("change", (event) => {
+    updateModePanels(event.target.value);
+    populateProtocolSelect(event.target.value);
+  });
+
+  document.getElementById("editorProtocol").addEventListener("change", (event) => {
+    const protocol = state.protocols.find((row) => row.id === event.target.value);
+    setField("editorProtocolVersion", protocol?.version || "");
+  });
+
   document.getElementById("editorNotebook").addEventListener("change", (event) => {
     const notebook = getNotebook(event.target.value);
     if (!notebook) return;
     document.getElementById("editorProject").value = notebook.projectId;
     populateExperimentSelect(notebook.projectId);
+    populateLinkedEntrySelects(notebook.projectId);
   });
 
   document.getElementById("editorProject").addEventListener("change", (event) => {
     populateNotebookSelect(event.target.value);
     populateExperimentSelect(event.target.value);
+    populateLinkedEntrySelects(event.target.value);
   });
 
   document.getElementById("cancelEdit").addEventListener("click", () => {
@@ -537,6 +713,14 @@ function wireFilters() {
   document.getElementById("homeSort").addEventListener("change", renderHome);
   document.getElementById("roadmapProjectFilter").addEventListener("change", renderRoadmap);
   document.getElementById("roadmapSort").addEventListener("change", renderRoadmap);
+  document.getElementById("matrixProjectFilter").addEventListener("change", renderMatrix);
+  document.getElementById("matrixStatusFilter").addEventListener("change", renderMatrix);
+  document.getElementById("experimentMatrixTable").addEventListener("click", (event) => {
+    const row = event.target.closest("[data-record-key]");
+    if (!row) return;
+    selectedMatrixRecordKey = row.dataset.recordKey;
+    renderMatrix();
+  });
 
   document.getElementById("reviewQueue").addEventListener("click", (event) => {
     const button = event.target.closest("[data-review-action]");
@@ -555,6 +739,7 @@ function renderAll() {
   renderHome();
   renderNotebookWorkspace();
   renderRoadmap();
+  renderMatrix();
   renderLabs();
   renderPeople();
   renderGovernance();
@@ -726,15 +911,17 @@ function renderEntryReader() {
 
   reader.innerHTML = `
     <header class="reader-header">
-      <div><p class="eyebrow">${escapeHtml(entry.id)} · Version ${entry.version}</p><h2>${escapeHtml(entry.title)}</h2></div>
+      <div><p class="eyebrow">${escapeHtml(entry.id)} · Entry v${entry.version} · Run ${entry.runNumber}</p><h2>${escapeHtml(entry.title)}</h2></div>
       <div class="reader-actions">${action}${reviewAction}</div>
     </header>
     <div class="reader-meta">
-      <span>${formatLongDate(entry.date)}</span><span>${escapeHtml(entry.researcher)}</span><span>${escapeHtml(project.title)}</span><span>${escapeHtml(lab.name)}</span><span class="status-chip ${statusClass(entry.status)}">${escapeHtml(entry.status)}</span>
+      <span>${formatLongDate(entry.date)}</span><span>${escapeHtml(entry.researcher)}</span><span>${escapeHtml(project.title)}</span><span>${escapeHtml(lab.name)}</span><span class="mode-chip">${modeLabel(entry.mode)}</span><span class="status-chip ${statusClass(entry.status)}">${escapeHtml(entry.status)}</span>
     </div>
+    <section class="reader-section"><h3>Common record context</h3><div class="evidence-list"><span class="evidence-chip">Record: ${escapeHtml(entry.recordKey || "Not assigned")}</span><span class="evidence-chip">Protocol: ${escapeHtml(entry.protocolId || "Not assigned")} ${escapeHtml(entry.protocolVersion || "")}</span><span class="evidence-chip">System: ${escapeHtml(entry.sampleSystem || "Not recorded")}</span>${entry.tags.map((tag) => `<span class="evidence-chip">#${escapeHtml(tag)}</span>`).join("")}</div>${entry.composition ? `<p>${escapeHtml(entry.composition)}</p>` : ""}</section>
     <section class="reader-section"><h3>Objective</h3><p>${escapeHtml(entry.objective)}</p></section>
     <section class="reader-section"><h3>Hypothesis / expectation</h3><p>${escapeHtml(entry.hypothesis || "Not recorded")}</p></section>
     <section class="reader-section"><h3>Procedure, setup, or commands</h3><p>${escapeHtml(entry.procedure)}</p></section>
+    ${renderModeDetails(entry)}
     <section class="reader-section"><h3>Observations and deviations</h3><p>${escapeHtml(entry.observations || "No deviations recorded")}</p></section>
     <section class="reader-section"><h3>Results and analysis</h3><p>${escapeHtml(entry.results || "Analysis pending")}</p></section>
     <section class="reader-section"><h3>Conclusion and next action</h3><p>${escapeHtml(entry.conclusion)}</p></section>
@@ -755,6 +942,8 @@ function prepareBlankEditor() {
   populateEditorSelects();
   document.getElementById("editorDate").value = TODAY;
   document.getElementById("editorResearcher").value = "Kabir Patel";
+  setField("editorRunNumber", 1);
+  updateModePanels(document.getElementById("editorMode").value);
   setEditorSaveState("Ready", false);
   updateEntryCompleteness();
 }
@@ -773,6 +962,15 @@ function openEditor(entryId = "", asAmendment = false) {
     setField("editorProject", source.projectId);
     populateExperimentSelect(source.projectId, source.experimentId);
     setField("editorMode", source.mode);
+    updateModePanels(source.mode);
+    populateProtocolSelect(source.mode, source.protocolId);
+    populateLinkedEntrySelects(source.projectId, source.modeData?.linkedVirtualEntryId, source.modeData?.linkedRealEntryId);
+    setField("editorRecordKey", source.recordKey);
+    setField("editorRunNumber", source.runNumber);
+    setField("editorTags", source.tags.join(", "));
+    setField("editorProtocolVersion", source.protocolVersion);
+    setField("editorSampleSystem", source.sampleSystem);
+    setField("editorComposition", source.composition);
     setField("editorDate", TODAY && asAmendment ? TODAY : source.date);
     setField("editorResearcher", asAmendment ? "Kabir Patel" : source.researcher);
     setField("editorEntryTitle", asAmendment ? `Amendment: ${source.title}` : source.title);
@@ -789,6 +987,32 @@ function openEditor(entryId = "", asAmendment = false) {
     setField("editorConfidentiality", source.confidentiality);
     setField("editorAiUse", source.aiUse);
     setField("editorReviewer", source.reviewer);
+    setField("editorVirtualEnvironment", source.modeData?.environment);
+    setField("editorCodeVersion", source.modeData?.codeVersion);
+    setField("editorVirtualMethod", source.modeData?.method);
+    setField("editorVirtualInputs", source.modeData?.inputs);
+    setField("editorPrediction", source.modeData?.prediction);
+    setField("editorPredictedDensity", source.modeData?.predicted?.density);
+    setField("editorPredictedModulusLow", source.modeData?.predicted?.modulusLow);
+    setField("editorPredictedModulusHigh", source.modeData?.predicted?.modulusHigh);
+    setField("editorPredictedTensileLow", source.modeData?.predicted?.tensileLow);
+    setField("editorPredictedTensileHigh", source.modeData?.predicted?.tensileHigh);
+    setField("editorPredictedTg", source.modeData?.predicted?.tg);
+    setField("editorRealMaterials", source.modeData?.materials);
+    setField("editorInstrumentSettings", source.modeData?.instrumentSettings);
+    setField("editorSafety", source.modeData?.safety);
+    setField("editorRealConditions", source.modeData?.conditions);
+    setField("editorMeasuredDensity", source.modeData?.measured?.density);
+    setField("editorMeasuredModulus", source.modeData?.measured?.modulus);
+    setField("editorMeasuredTensile", source.modeData?.measured?.tensile);
+    setField("editorMeasuredElongation", source.modeData?.measured?.elongation);
+    setField("editorMeasuredTg", source.modeData?.measured?.tg);
+    setField("editorMeasuredTm", source.modeData?.measured?.tm);
+    setField("editorSharedVariable", source.modeData?.sharedVariable);
+    setField("editorExpectedDirection", source.modeData?.expectedDirection);
+    setField("editorObservedDirection", source.modeData?.observedDirection);
+    setField("editorAgreement", source.modeData?.agreement || "Pending");
+    setField("editorBridgeNotes", source.modeData?.notes);
     document.getElementById("editorIpFlag").checked = source.ipFlag;
     updateEntryCompleteness();
   }
@@ -803,6 +1027,8 @@ function populateEditorSelects(entry = null) {
   );
   populateNotebookSelect(entry?.projectId || state.projects[0]?.id, entry?.notebookId);
   populateExperimentSelect(entry?.projectId || state.projects[0]?.id, entry?.experimentId);
+  populateProtocolSelect(entry?.mode || "REAL_LAB", entry?.protocolId);
+  populateLinkedEntrySelects(entry?.projectId || state.projects[0]?.id, entry?.modeData?.linkedVirtualEntryId, entry?.modeData?.linkedRealEntryId);
 }
 
 function populateNotebookSelect(projectId, selectedId = "") {
@@ -821,6 +1047,30 @@ function populateExperimentSelect(projectId, selectedId = "") {
 
 function populateSelect(element, options, selectedValue) {
   element.innerHTML = options.map((option) => `<option value="${escapeHtml(option.value)}"${option.value === selectedValue ? " selected" : ""}>${escapeHtml(option.label)}</option>`).join("");
+}
+
+function populateProtocolSelect(mode, selectedId = "") {
+  const options = state.protocols
+    .filter((protocol) => protocol.mode === mode)
+    .map((protocol) => ({ value: protocol.id, label: `${protocol.id} · ${protocol.title}` }));
+  populateSelect(document.getElementById("editorProtocol"), [{ value: "", label: "No protocol selected" }, ...options], selectedId);
+  const protocol = state.protocols.find((row) => row.id === (selectedId || options[0]?.value));
+  if (!selectedId && options[0]) document.getElementById("editorProtocol").value = options[0].value;
+  setField("editorProtocolVersion", protocol?.version || "");
+}
+
+function populateLinkedEntrySelects(projectId, virtualId = "", realId = "") {
+  const virtual = state.entries.filter((entry) => entry.projectId === projectId && entry.mode === "IN_SILICO").map((entry) => ({ value: entry.id, label: `${entry.id} · ${entry.title}` }));
+  const real = state.entries.filter((entry) => entry.projectId === projectId && entry.mode === "REAL_LAB").map((entry) => ({ value: entry.id, label: `${entry.id} · ${entry.title}` }));
+  populateSelect(document.getElementById("editorLinkedVirtual"), [{ value: "", label: "Select virtual entry" }, ...virtual], virtualId);
+  populateSelect(document.getElementById("editorLinkedReal"), [{ value: "", label: "Select real-lab entry" }, ...real], realId);
+}
+
+function updateModePanels(mode) {
+  document.querySelectorAll("[data-mode-panel]").forEach((panel) => {
+    panel.hidden = panel.dataset.modePanel !== mode;
+  });
+  document.querySelectorAll("[data-mode-card]").forEach((card) => card.classList.toggle("is-active", card.dataset.modeCard === mode));
 }
 
 function handleEntrySubmit(event) {
@@ -849,6 +1099,13 @@ function handleEntrySubmit(event) {
     projectId: form.get("projectId"),
     experimentId: form.get("experimentId"),
     mode: form.get("mode"),
+    recordKey: form.get("recordKey").trim(),
+    runNumber: Number.parseInt(form.get("runNumber"), 10) || 1,
+    tags: splitList(form.get("tags")),
+    protocolId: form.get("protocolId"),
+    protocolVersion: form.get("protocolVersion").trim(),
+    sampleSystem: form.get("sampleSystem").trim(),
+    composition: form.get("composition").trim(),
     title: form.get("title").trim(),
     date: form.get("date"),
     researcher: form.get("researcher").trim(),
@@ -873,6 +1130,7 @@ function handleEntrySubmit(event) {
     version: existing ? existing.version + 1 : 1,
     amendmentOf: amendmentSourceId,
     manifestId: existing?.manifestId || nextId("MAN", state.entries),
+    modeData: buildModeData(form),
     updatedAt: now,
   };
 
@@ -897,6 +1155,48 @@ function handleEntrySubmit(event) {
   switchView("notebooks");
 }
 
+function buildModeData(form) {
+  if (form.get("mode") === "IN_SILICO") return {
+    environment: form.get("virtualEnvironment").trim(),
+    codeVersion: form.get("codeVersion").trim(),
+    method: form.get("virtualMethod").trim(),
+    inputs: form.get("virtualInputs").trim(),
+    prediction: form.get("prediction").trim(),
+    predicted: {
+      density: parseNullableNumber(form.get("predictedDensity")),
+      modulusLow: parseNullableNumber(form.get("predictedModulusLow")),
+      modulusHigh: parseNullableNumber(form.get("predictedModulusHigh")),
+      tensileLow: parseNullableNumber(form.get("predictedTensileLow")),
+      tensileHigh: parseNullableNumber(form.get("predictedTensileHigh")),
+      tg: parseNullableNumber(form.get("predictedTg")),
+    },
+  };
+  if (form.get("mode") === "REAL_LAB") return {
+    materials: form.get("realMaterials").trim(),
+    instrumentSettings: form.get("instrumentSettings").trim(),
+    safety: form.get("safety").trim(),
+    conditions: form.get("realConditions").trim(),
+    measured: {
+      density: parseNullableNumber(form.get("measuredDensity")),
+      modulus: parseNullableNumber(form.get("measuredModulus")),
+      tensile: parseNullableNumber(form.get("measuredTensile")),
+      elongation: parseNullableNumber(form.get("measuredElongation")),
+      tg: parseNullableNumber(form.get("measuredTg")),
+      tm: parseNullableNumber(form.get("measuredTm")),
+    },
+  };
+  if (form.get("mode") === "BRIDGE") return {
+    linkedVirtualEntryId: form.get("linkedVirtualEntryId"),
+    linkedRealEntryId: form.get("linkedRealEntryId"),
+    sharedVariable: form.get("sharedVariable").trim(),
+    expectedDirection: form.get("expectedDirection"),
+    observedDirection: form.get("observedDirection"),
+    agreement: form.get("agreement"),
+    notes: form.get("bridgeNotes").trim(),
+  };
+  return {};
+}
+
 function updateEntryCompleteness() {
   const ids = ["editorNotebook", "editorProject", "editorExperiment", "editorDate", "editorResearcher", "editorEntryTitle", "editorObjective", "editorProcedure", "editorConclusion", "editorRawData"];
   const complete = ids.filter((id) => document.getElementById(id)?.value.trim()).length;
@@ -908,6 +1208,122 @@ function updateEntryCompleteness() {
 function setEditorSaveState(label, dirty) {
   document.getElementById("editorSaveState").textContent = label;
   document.querySelector(".autosave-state").classList.toggle("is-dirty", dirty);
+}
+
+function renderModeDetails(entry) {
+  const data = entry.modeData || {};
+  if (entry.mode === "IN_SILICO") return `
+    <section class="reader-section mode-reader-section"><h3>Section A · Virtual lab</h3>
+      <div class="reader-facts"><span><small>Environment</small>${escapeHtml(data.environment || "Not recorded")}</span><span><small>Code / model</small>${escapeHtml(data.codeVersion || "Not recorded")}</span><span><small>Method</small>${escapeHtml(data.method || "Not recorded")}</span></div>
+      <p><strong>Inputs:</strong> ${escapeHtml(data.inputs || "Not recorded")}</p><p><strong>Prediction:</strong> ${escapeHtml(data.prediction || "Not recorded")}</p>
+      ${renderNumericFacts(data.predicted, [["density", "Density"], ["modulusLow", "Modulus low"], ["modulusHigh", "Modulus high"], ["tensileLow", "Tensile low"], ["tensileHigh", "Tensile high"], ["tg", "Tg"]])}
+    </section>`;
+  if (entry.mode === "REAL_LAB") return `
+    <section class="reader-section mode-reader-section"><h3>Section B · Real lab</h3>
+      <div class="reader-facts"><span><small>Materials</small>${escapeHtml(data.materials || "Not recorded")}</span><span><small>Instrument</small>${escapeHtml(data.instrumentSettings || "Not recorded")}</span><span><small>Safety</small>${escapeHtml(data.safety || "Not recorded")}</span></div>
+      <p><strong>Conditions:</strong> ${escapeHtml(data.conditions || "Not recorded")}</p>
+      ${renderNumericFacts(data.measured, [["density", "Density"], ["modulus", "Modulus"], ["tensile", "Tensile"], ["elongation", "Elongation"], ["tg", "Tg"], ["tm", "Tm"]])}
+    </section>`;
+  if (entry.mode === "BRIDGE") {
+    const virtual = getEntry(data.linkedVirtualEntryId);
+    const real = getEntry(data.linkedRealEntryId);
+    return `<section class="reader-section mode-reader-section"><h3>Section C · Virtual ↔ real bridge</h3>
+      <div class="bridge-reader-links"><span><small>Virtual entry</small>${escapeHtml(virtual ? `${virtual.id} · ${virtual.title}` : "Not linked")}</span><b>compared with</b><span><small>Real-lab entry</small>${escapeHtml(real ? `${real.id} · ${real.title}` : "Not linked")}</span></div>
+      <div class="reader-facts"><span><small>Shared variable</small>${escapeHtml(data.sharedVariable || "Not recorded")}</span><span><small>Expected</small>${escapeHtml(data.expectedDirection || "Not recorded")}</span><span><small>Observed</small>${escapeHtml(data.observedDirection || "Not recorded")}</span><span><small>Agreement</small>${escapeHtml(data.agreement || "Pending")}</span></div>
+      <p>${escapeHtml(data.notes || "Comparison analysis pending.")}</p></section>`;
+  }
+  return "";
+}
+
+function renderNumericFacts(values = {}, fields) {
+  const populated = fields.filter(([key]) => values?.[key] !== null && values?.[key] !== undefined && values?.[key] !== "");
+  if (!populated.length) return "";
+  return `<div class="reader-facts numeric-facts">${populated.map(([key, label]) => `<span><small>${escapeHtml(label)}</small>${formatNumber(values[key])}</span>`).join("")}</div>`;
+}
+
+function renderMatrix() {
+  const projectFilter = document.getElementById("matrixProjectFilter");
+  const selectedProject = projectFilter.value || "all";
+  populateSelect(projectFilter, [{ value: "all", label: "All projects" }, ...state.projects.map((project) => ({ value: project.id, label: project.title }))], selectedProject);
+  const status = document.getElementById("matrixStatusFilter").value || "all";
+  const records = buildMatrixRecords().filter((record) => selectedProject === "all" || record.projectId === selectedProject).filter((record) => status === "all" || record.validation === status);
+
+  const modeCounts = ["IN_SILICO", "REAL_LAB", "BRIDGE"].map((mode) => ({ mode, count: state.entries.filter((entry) => entry.mode === mode).length }));
+  document.getElementById("modeSummary").innerHTML = modeCounts.map(({ mode, count }, index) => `<article class="mode-summary-card"><span>${String.fromCharCode(65 + index)}</span><div><strong>${modeLabel(mode)}</strong><small>${count} notebook ${count === 1 ? "entry" : "entries"}</small></div></article>`).join("");
+  document.getElementById("matrixRowCount").textContent = `${records.length} records`;
+  document.getElementById("experimentMatrixTable").innerHTML = records.length ? records.map((record) => {
+    const selected = record.recordKey === selectedMatrixRecordKey;
+    return `<tr class="matrix-row${selected ? " is-selected" : ""}" data-record-key="${escapeHtml(record.recordKey)}" tabindex="0">
+      <td><div class="table-title"><strong>${escapeHtml(record.recordKey)}</strong><span>${escapeHtml(record.tags.map((tag) => `#${tag}`).join(" "))}</span></div></td>
+      <td><div class="table-title"><strong>${escapeHtml(record.sampleSystem || "Not recorded")}</strong><span>${escapeHtml(record.composition || "")}</span></div></td>
+      <td>${escapeHtml(record.protocolId || "Not assigned")}<br><small>v${escapeHtml(record.protocolVersion || "—")}</small></td>
+      <td><span class="run-counts">${record.counts.IN_SILICO} / ${record.counts.REAL_LAB} / ${record.counts.BRIDGE}</span></td>
+      <td>${formatNumber(record.predicted?.density)}</td>
+      <td>${formatRange(record.predicted?.modulusLow, record.predicted?.modulusHigh)}</td>
+      <td>${formatNumber(record.measured?.modulus)}</td>
+      <td>${formatRange(record.predicted?.tensileLow, record.predicted?.tensileHigh)}</td>
+      <td>${formatNumber(record.measured?.tensile)}</td>
+      <td><span class="status-chip ${record.validation === "Validated" ? "status-success" : record.validation === "Partial" ? "status-warning" : ""}">${record.validation}</span></td>
+    </tr>`;
+  }).join("") : `<tr><td colspan="10">No linked records match these filters.</td></tr>`;
+
+  if (!records.some((record) => record.recordKey === selectedMatrixRecordKey)) selectedMatrixRecordKey = records[0]?.recordKey || "";
+  renderMatrixComparison(records.find((record) => record.recordKey === selectedMatrixRecordKey));
+  document.getElementById("protocolLibrary").innerHTML = state.protocols.map((protocol) => `<div class="protocol-row"><span class="mode-chip">${modeLabel(protocol.mode)}</span><div><strong>${escapeHtml(protocol.id)} · ${escapeHtml(protocol.title)}</strong><small>Version ${escapeHtml(protocol.version)} · ${escapeHtml(protocol.owner)}</small><p>${escapeHtml(protocol.fields.join(" · "))}</p></div></div>`).join("");
+}
+
+function buildMatrixRecords() {
+  const groups = new Map();
+  state.entries.filter((entry) => entry.recordKey).forEach((entry) => {
+    if (!groups.has(entry.recordKey)) groups.set(entry.recordKey, []);
+    groups.get(entry.recordKey).push(entry);
+  });
+  return [...groups.entries()].map(([recordKey, entries]) => {
+    const virtual = latestModeEntry(entries, "IN_SILICO");
+    const real = latestModeEntry(entries, "REAL_LAB");
+    const bridge = latestModeEntry(entries, "BRIDGE");
+    const agreement = bridge?.modeData?.agreement || "Pending";
+    return {
+      recordKey,
+      projectId: entries[0].projectId,
+      sampleSystem: entries.find((entry) => entry.sampleSystem)?.sampleSystem || "",
+      composition: entries.find((entry) => entry.composition)?.composition || "",
+      tags: unique(entries.flatMap((entry) => entry.tags)),
+      protocolId: virtual?.protocolId || entries[0].protocolId,
+      protocolVersion: virtual?.protocolVersion || entries[0].protocolVersion,
+      counts: { IN_SILICO: entries.filter((entry) => entry.mode === "IN_SILICO").length, REAL_LAB: entries.filter((entry) => entry.mode === "REAL_LAB").length, BRIDGE: entries.filter((entry) => entry.mode === "BRIDGE").length },
+      predicted: virtual?.modeData?.predicted || {},
+      measured: real?.modeData?.measured || {},
+      bridge,
+      validation: agreement === "Yes" ? "Validated" : agreement === "Partial" ? "Partial" : "Pending",
+    };
+  }).sort((a, b) => a.recordKey.localeCompare(b.recordKey));
+}
+
+function latestModeEntry(entries, mode) {
+  return entries.filter((entry) => entry.mode === mode).sort((a, b) => b.runNumber - a.runNumber || b.updatedAt.localeCompare(a.updatedAt))[0];
+}
+
+function renderMatrixComparison(record) {
+  const title = document.getElementById("matrixComparisonTitle");
+  const target = document.getElementById("matrixComparison");
+  if (!record) {
+    title.textContent = "Select a matrix row";
+    target.innerHTML = `<p class="empty-copy">Notebook-derived property comparisons appear here.</p>`;
+    return;
+  }
+  title.textContent = `${record.recordKey} · ${record.sampleSystem}`;
+  const properties = [
+    ["Modulus", record.predicted?.modulusLow, record.predicted?.modulusHigh, record.measured?.modulus, "MPa"],
+    ["Tensile", record.predicted?.tensileLow, record.predicted?.tensileHigh, record.measured?.tensile, "MPa"],
+  ];
+  target.innerHTML = properties.map(([label, low, high, measured, unit]) => {
+    const scale = Math.max(Number(high) || 0, Number(measured) || 0, 1);
+    const left = Math.max(0, (Number(low) || 0) / scale * 100);
+    const width = Math.max(2, ((Number(high) || 0) - (Number(low) || 0)) / scale * 100);
+    const marker = measured === null || measured === undefined ? null : Number(measured) / scale * 100;
+    return `<div class="property-row"><div><strong>${label}</strong><span>Predicted ${formatRange(low, high)} ${unit} · Measured ${formatNumber(measured)} ${unit}</span></div><div class="property-track"><span class="prediction-range" style="left:${left}%;width:${width}%"></span>${marker === null ? "" : `<i style="left:${marker}%"></i>`}</div></div>`;
+  }).join("") + `<div class="comparison-note"><strong>${record.validation}</strong><span>${escapeHtml(record.bridge?.modeData?.notes || "Real-lab evidence has not yet been linked. The prediction remains a planning record, not a validated claim.")}</span></div>`;
 }
 
 function coSignEntry(entryId) {
@@ -1088,6 +1504,13 @@ function buildManifest(entry) {
     version: entry.version,
     amendment_of: entry.amendmentOf || null,
     entry_mode: entry.mode,
+    shared_record_id: entry.recordKey || null,
+    run_number: entry.runNumber,
+    tags: entry.tags,
+    protocol: entry.protocolId ? { protocol_id: entry.protocolId, version: entry.protocolVersion } : null,
+    sample_system: entry.sampleSystem || null,
+    composition_or_condition: entry.composition || null,
+    mode_data: entry.modeData,
     project: {
       project_id: project.id,
       program: project.program,
@@ -1182,6 +1605,21 @@ function getEntryByExperiment(experimentId) {
   return state.entries.find((row) => row.experimentId === experimentId);
 }
 
+function normalizeEntry(entry) {
+  entry.recordKey ||= "";
+  entry.runNumber ||= 1;
+  entry.tags = Array.isArray(entry.tags) ? entry.tags : [];
+  entry.protocolId ||= "";
+  entry.protocolVersion ||= "";
+  entry.sampleSystem ||= "";
+  entry.composition ||= "";
+  entry.modeData ||= {};
+  entry.rawData = Array.isArray(entry.rawData) ? entry.rawData : [];
+  entry.analysisFiles = Array.isArray(entry.analysisFiles) ? entry.analysisFiles : [];
+  entry.imageFiles = Array.isArray(entry.imageFiles) ? entry.imageFiles : [];
+  return entry;
+}
+
 function setField(id, value) {
   const element = document.getElementById(id);
   if (element) element.value = value || "";
@@ -1189,6 +1627,22 @@ function setField(id, value) {
 
 function splitList(value) {
   return String(value || "").split(",").map((item) => item.trim()).filter(Boolean);
+}
+
+function parseNullableNumber(value) {
+  if (value === null || String(value).trim() === "") return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function formatNumber(value) {
+  if (value === null || value === undefined || value === "") return "—";
+  return new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 }).format(value);
+}
+
+function formatRange(low, high) {
+  if (low === null || low === undefined || high === null || high === undefined) return "—";
+  return `${formatNumber(low)}–${formatNumber(high)}`;
 }
 
 function unique(values) {

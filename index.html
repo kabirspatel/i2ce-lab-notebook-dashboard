@@ -40,6 +40,10 @@
             <span class="nav-icon" aria-hidden="true">◇</span>
             Roadmap
           </button>
+          <button class="nav-tab" type="button" role="tab" aria-selected="false" data-view-target="matrix">
+            <span class="nav-icon" aria-hidden="true">▦</span>
+            Experiment matrix
+          </button>
           <button class="nav-tab" type="button" role="tab" aria-selected="false" data-view-target="labs">
             <span class="nav-icon" aria-hidden="true">⌖</span>
             Labs
@@ -231,9 +235,10 @@
               <p class="pane-kicker">Entry sections</p>
               <a href="#editor-context">1. Context</a>
               <a href="#editor-plan">2. Objective &amp; plan</a>
-              <a href="#editor-record">3. Experimental record</a>
-              <a href="#editor-evidence">4. Evidence</a>
-              <a href="#editor-governance">5. Review &amp; governance</a>
+              <a href="#editor-mode-details">3. Mode details</a>
+              <a href="#editor-record">4. Experimental record</a>
+              <a href="#editor-evidence">5. Evidence</a>
+              <a href="#editor-governance">6. Review &amp; governance</a>
               <div class="completion-card">
                 <span>Entry completeness</span>
                 <strong id="entryCompleteness">0%</strong>
@@ -264,6 +269,15 @@
                   <label>Researcher<input id="editorResearcher" name="researcher" required /></label>
                 </div>
                 <label class="full-field">Entry title<input id="editorEntryTitle" name="title" placeholder="A specific, searchable title" required /></label>
+                <div class="form-grid three-col context-link-grid">
+                  <label>Shared record / matrix ID<input id="editorRecordKey" name="recordKey" placeholder="e.g. MIX-M002 or SAMPLE-042" /></label>
+                  <label>Run number<input id="editorRunNumber" name="runNumber" type="number" min="1" value="1" /></label>
+                  <label>Tags<input id="editorTags" name="tags" placeholder="mechanical, validation, cluster-2a" /></label>
+                  <label>Protocol<select id="editorProtocol" name="protocolId"></select></label>
+                  <label>Protocol version<input id="editorProtocolVersion" name="protocolVersion" readonly /></label>
+                  <label>Material / sample system<input id="editorSampleSystem" name="sampleSystem" placeholder="General label shared across modes" /></label>
+                </div>
+                <label class="full-field">Composition, condition, or cohort<input id="editorComposition" name="composition" placeholder="e.g. PLA 79.5 wt% / TPS 19.5 wt% / enzyme 1 wt%" /></label>
               </section>
 
               <section id="editor-plan" class="editor-section">
@@ -279,8 +293,77 @@
                 </div>
               </section>
 
-              <section id="editor-record" class="editor-section">
+              <section id="editor-mode-details" class="editor-section mode-detail-section">
                 <div class="section-number">03</div>
+                <div class="editor-section-heading">
+                  <h3>Mode-specific record</h3>
+                  <p>One notebook schema, tagged into Section A, B, or C. Only the selected mode is collected here.</p>
+                </div>
+                <div class="mode-map" aria-label="Dual-mode notebook sections">
+                  <div class="mode-map-card" data-mode-card="IN_SILICO"><span>A</span><div><strong>Virtual lab</strong><small>Model, parameters, code, and prediction</small></div></div>
+                  <div class="mode-map-connector" aria-hidden="true">→</div>
+                  <div class="mode-map-card" data-mode-card="REAL_LAB"><span>B</span><div><strong>Real lab</strong><small>Protocol, setup, conditions, and measurements</small></div></div>
+                  <div class="mode-map-connector" aria-hidden="true">→</div>
+                  <div class="mode-map-card" data-mode-card="BRIDGE"><span>C</span><div><strong>Bridge</strong><small>Prediction-to-validation comparison</small></div></div>
+                </div>
+
+                <div class="mode-panel" data-mode-panel="IN_SILICO">
+                  <p class="mode-panel-label">Section A · Virtual / in-silico experiment</p>
+                  <div class="form-grid three-col">
+                    <label>Compute environment<input id="editorVirtualEnvironment" name="virtualEnvironment" placeholder="Runtime, container, OS, packages" /></label>
+                    <label>Code / model version<input id="editorCodeVersion" name="codeVersion" placeholder="Repository, commit, model release" /></label>
+                    <label>Model or method<input id="editorVirtualMethod" name="virtualMethod" placeholder="Voigt, Reuss, Fox, ML, simulation" /></label>
+                  </div>
+                  <div class="form-grid two-col">
+                    <label>Input data and parameters<textarea id="editorVirtualInputs" name="virtualInputs" placeholder="Inputs, units, parameter values, assumptions, and boundary conditions"></textarea></label>
+                    <label>Prediction to validate<textarea id="editorPrediction" name="prediction" placeholder="Predicted direction, quantitative bounds, uncertainty, and proposed real-lab test"></textarea></label>
+                  </div>
+                  <div class="form-grid three-col numeric-grid">
+                    <label>Predicted density<input id="editorPredictedDensity" name="predictedDensity" type="number" step="any" /></label>
+                    <label>Modulus lower bound<input id="editorPredictedModulusLow" name="predictedModulusLow" type="number" step="any" /></label>
+                    <label>Modulus upper bound<input id="editorPredictedModulusHigh" name="predictedModulusHigh" type="number" step="any" /></label>
+                    <label>Tensile lower bound<input id="editorPredictedTensileLow" name="predictedTensileLow" type="number" step="any" /></label>
+                    <label>Tensile upper bound<input id="editorPredictedTensileHigh" name="predictedTensileHigh" type="number" step="any" /></label>
+                    <label>Predicted Tg (°C)<input id="editorPredictedTg" name="predictedTg" type="number" step="any" /></label>
+                  </div>
+                </div>
+
+                <div class="mode-panel" data-mode-panel="REAL_LAB">
+                  <p class="mode-panel-label">Section B · Real-lab experiment</p>
+                  <div class="form-grid three-col">
+                    <label>Materials / samples<input id="editorRealMaterials" name="realMaterials" placeholder="Materials, lots, samples, reagents" /></label>
+                    <label>Instrument / settings<input id="editorInstrumentSettings" name="instrumentSettings" placeholder="Instrument, calibration, operating settings" /></label>
+                    <label>Safety / training<input id="editorSafety" name="safety" placeholder="PPE, hazards, access, training" /></label>
+                  </div>
+                  <label class="full-field">Conditions and setup<textarea id="editorRealConditions" name="realConditions" placeholder="Treatment groups, composition, environmental conditions, sample layout, replicates"></textarea></label>
+                  <div class="form-grid three-col numeric-grid">
+                    <label>Measured density<input id="editorMeasuredDensity" name="measuredDensity" type="number" step="any" /></label>
+                    <label>Measured modulus<input id="editorMeasuredModulus" name="measuredModulus" type="number" step="any" /></label>
+                    <label>Measured tensile<input id="editorMeasuredTensile" name="measuredTensile" type="number" step="any" /></label>
+                    <label>Measured elongation (%)<input id="editorMeasuredElongation" name="measuredElongation" type="number" step="any" /></label>
+                    <label>Measured Tg (°C)<input id="editorMeasuredTg" name="measuredTg" type="number" step="any" /></label>
+                    <label>Measured Tm (°C)<input id="editorMeasuredTm" name="measuredTm" type="number" step="any" /></label>
+                  </div>
+                </div>
+
+                <div class="mode-panel" data-mode-panel="BRIDGE">
+                  <p class="mode-panel-label">Section C · Virtual ↔ real-lab bridge</p>
+                  <div class="form-grid two-col">
+                    <label>Linked virtual entry<select id="editorLinkedVirtual" name="linkedVirtualEntryId"></select></label>
+                    <label>Linked real-lab entry<select id="editorLinkedReal" name="linkedRealEntryId"></select></label>
+                  </div>
+                  <div class="form-grid three-col">
+                    <label>Shared variable<input id="editorSharedVariable" name="sharedVariable" placeholder="Property or endpoint compared" /></label>
+                    <label>Expected direction<select id="editorExpectedDirection" name="expectedDirection"><option value="">Select</option><option>Increase</option><option>Decrease</option><option>No change</option><option>Within bounds</option></select></label>
+                    <label>Observed direction<select id="editorObservedDirection" name="observedDirection"><option value="">Select</option><option>Increase</option><option>Decrease</option><option>No change</option><option>Within bounds</option></select></label>
+                    <label>Agreement<select id="editorAgreement" name="agreement"><option value="Pending">Pending</option><option value="Yes">Yes</option><option value="Partial">Partial</option><option value="No">No</option><option value="Inconclusive">Inconclusive</option></select></label>
+                  </div>
+                  <label class="full-field">Agreement / disagreement analysis<textarea id="editorBridgeNotes" name="bridgeNotes" placeholder="Explain agreement, disagreement, assumptions, limitations, and the next hypothesis"></textarea></label>
+                </div>
+              </section>
+
+              <section id="editor-record" class="editor-section">
+                <div class="section-number">04</div>
                 <div class="editor-section-heading">
                   <h3>Experimental record</h3>
                   <p>Record enough detail that another person can reconstruct the work.</p>
@@ -294,7 +377,7 @@
               </section>
 
               <section id="editor-evidence" class="editor-section">
-                <div class="section-number">04</div>
+                <div class="section-number">05</div>
                 <div class="editor-section-heading">
                   <h3>Evidence and data</h3>
                   <p>Link original files. The production system will hash and register each asset on ingest.</p>
@@ -311,7 +394,7 @@
               </section>
 
               <section id="editor-governance" class="editor-section">
-                <div class="section-number">05</div>
+                <div class="section-number">06</div>
                 <div class="editor-section-heading">
                   <h3>Review and governance</h3>
                   <p>Classify the record before it can move downstream.</p>
@@ -370,6 +453,53 @@
               </table>
             </div>
           </article>
+        </section>
+
+        <section id="view-matrix" class="view" data-view="matrix" role="tabpanel" hidden>
+          <div class="view-heading compact-heading">
+            <div>
+              <p class="eyebrow">Notebook-derived visualization</p>
+              <h2>Experiment matrix</h2>
+              <p class="lede">Virtual predictions, real-lab measurements, and bridge validation are joined by shared Record IDs.</p>
+            </div>
+            <div class="filter-row">
+              <select id="matrixProjectFilter" aria-label="Filter matrix by project"></select>
+              <select id="matrixStatusFilter" aria-label="Filter matrix by validation status">
+                <option value="all">All validation states</option>
+                <option value="Validated">Validated</option>
+                <option value="Partial">Partial</option>
+                <option value="Pending">Pending</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="modeSummary" class="mode-summary"></div>
+
+          <article class="panel matrix-flow-panel">
+            <div class="panel-heading"><div><p class="eyebrow">Shared research record</p><h3>Section A → Section B → Section C</h3></div><span class="status-chip">Common schema + tags</span></div>
+            <div class="matrix-flow">
+              <div><span>A</span><strong>Virtual lab</strong><small>Inputs, model version, parameters, predicted bounds</small></div>
+              <b>linked by Record ID</b>
+              <div><span>B</span><strong>Real lab</strong><small>Protocol version, conditions, instruments, measurements</small></div>
+              <b>compared in</b>
+              <div><span>C</span><strong>Bridge</strong><small>Agreement, variance, limitations, next action</small></div>
+            </div>
+          </article>
+
+          <article class="panel table-panel matrix-table-panel">
+            <div class="panel-heading matrix-table-heading"><div><p class="eyebrow">Example use case</p><h3>Cluster 2A · ROM mechanical matrix</h3></div><span id="matrixRowCount" class="count-pill"></span></div>
+            <div class="table-wrap">
+              <table class="matrix-table">
+                <thead><tr><th>Record</th><th>System / composition</th><th>Protocol</th><th>Runs A / B / C</th><th>Density</th><th>Modulus ROM low–high</th><th>Measured modulus</th><th>Tensile ROM low–high</th><th>Measured tensile</th><th>Validation</th></tr></thead>
+                <tbody id="experimentMatrixTable"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <div class="matrix-detail-grid">
+            <article class="panel"><div class="panel-heading"><div><p class="eyebrow">Property comparison</p><h3 id="matrixComparisonTitle">Select a matrix row</h3></div></div><div id="matrixComparison" class="property-comparison"></div></article>
+            <article class="panel"><div class="panel-heading"><div><p class="eyebrow">Protocols</p><h3>Reusable experiment methods</h3></div></div><div id="protocolLibrary" class="protocol-list"></div></article>
+          </div>
         </section>
 
         <section id="view-labs" class="view" data-view="labs" role="tabpanel" hidden>

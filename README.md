@@ -8,11 +8,14 @@ No-dependency interactive prototype for a notebook-first I2CE research workspace
 - `Notebooks`: project notebook library, page index, and full scientific record reader
 - `New entry`: structured create/update editor for real-lab, in-silico, bridge, and general research notes
 - `Roadmap`: program, project, aim, work package, experiment, entry, and evidence traceability
+- `Experiment matrix`: notebook-derived virtual predictions, real-lab measurements, bridge decisions, and reusable protocols grouped by shared Record ID
 - `Labs`: multi-location physical, field, and computational workspace status
 - `People`: accomplishment, workload, review, and evidence gaps by group and researcher
 - `Data & review`: review queues, data-lake layers, manifest JSON, audit history, and security requirements
 
-The prototype enforces the core operating rule from the source documents: the notebook is the evidence record. Signed and co-reviewed entries become locked; later corrections create linked amendments instead of overwriting the original record.
+The prototype enforces the core operating rule from the source documents: the notebook is the evidence record. Every entry uses a common header with Record ID, run number, tags, protocol version, sample system, and project context. Section A captures virtual work, Section B captures physical lab work, and Section C links the two for validation. Signed and co-reviewed entries become locked; later corrections create linked amendments instead of overwriting the original record.
+
+The seeded Cluster 2A ROM mechanical example demonstrates how structured notebook entries can generate a matrix without creating a separate data silo. It is an example use case rather than a fixed materials-specific product model.
 
 ## Run locally
 
