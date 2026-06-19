@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#213746" />
+    <title>I2CE Research Notebook</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="app-nav" aria-label="Primary navigation">
+        <div class="brand-block">
+          <div class="brand-mark" aria-hidden="true">I2</div>
+          <div class="brand-copy">
+            <span>I2CE</span>
+            <strong>Research Notebook</strong>
+          </div>
+        </div>
+
+        <button class="primary-action nav-new-entry" type="button" data-open-editor>
+          <span aria-hidden="true">+</span>
+          New entry
+        </button>
+
+        <nav class="nav-tabs" role="tablist" aria-label="Workspace sections">
+          <button class="nav-tab is-active" type="button" role="tab" aria-selected="true" data-view-target="home">
+            <span class="nav-icon" aria-hidden="true">⌂</span>
+            Home
+          </button>
+          <button class="nav-tab" type="button" role="tab" aria-selected="false" data-view-target="notebooks">
+            <span class="nav-icon" aria-hidden="true">▤</span>
+            Notebooks
+          </button>
+          <button class="nav-tab" type="button" role="tab" aria-selected="false" data-view-target="editor">
+            <span class="nav-icon" aria-hidden="true">＋</span>
+            New entry
+          </button>
+          <button class="nav-tab" type="button" role="tab" aria-selected="false" data-view-target="roadmap">
+            <span class="nav-icon" aria-hidden="true">◇</span>
+            Roadmap
+          </button>
+          <button class="nav-tab" type="button" role="tab" aria-selected="false" data-view-target="labs">
+            <span class="nav-icon" aria-hidden="true">⌖</span>
+            Labs
+          </button>
+          <button class="nav-tab" type="button" role="tab" aria-selected="false" data-view-target="people">
+            <span class="nav-icon" aria-hidden="true">◉</span>
+            People
+          </button>
+          <button class="nav-tab" type="button" role="tab" aria-selected="false" data-view-target="governance">
+            <span class="nav-icon" aria-hidden="true">◆</span>
+            Data &amp; review
+            <span id="reviewNavCount" class="nav-count">0</span>
+          </button>
+        </nav>
+
+        <div class="nav-foot">
+          <div class="security-note">
+            <span class="security-dot" aria-hidden="true"></span>
+            <div>
+              <strong>Demo workspace</strong>
+              <span>Local prototype data</span>
+            </div>
+          </div>
+          <p>Notebook first. Human review always.</p>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="breadcrumb">I2CE / Research portfolio</p>
+            <h1 id="pageTitle">Home</h1>
+          </div>
+          <div class="topbar-actions">
+            <label class="global-search">
+              <span class="sr-only">Search notebook records</span>
+              <span aria-hidden="true">⌕</span>
+              <input id="globalSearch" type="search" placeholder="Search notebooks and entries" />
+            </label>
+            <div class="user-chip" aria-label="Signed in user">
+              <span>KP</span>
+              <div>
+                <strong>Kabir Patel</strong>
+                <small>Workspace admin</small>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section id="view-home" class="view is-active" data-view="home" role="tabpanel">
+          <div class="view-heading home-heading">
+            <div>
+              <p class="eyebrow">Friday, June 19</p>
+              <h2>Good morning. Here is what needs attention.</h2>
+              <p class="lede">A concise view of active research, notebook completion, and review work across the portfolio.</p>
+            </div>
+            <div class="heading-actions">
+              <button class="secondary-action" type="button" data-view-link="notebooks">Open notebooks</button>
+              <button class="primary-action" type="button" data-open-editor>New notebook entry</button>
+            </div>
+          </div>
+
+          <div id="homeKpis" class="kpi-grid"></div>
+
+          <div class="dashboard-grid">
+            <article class="panel span-two">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">My work</p>
+                  <h3>Experiments and entries in motion</h3>
+                </div>
+                <button class="text-action" type="button" data-view-link="roadmap">View roadmap</button>
+              </div>
+              <div id="myWorkList" class="work-list"></div>
+            </article>
+
+            <article class="panel attention-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Review queue</p>
+                  <h3>Evidence requiring action</h3>
+                </div>
+                <button class="text-action" type="button" data-view-link="governance">Open queue</button>
+              </div>
+              <div id="attentionList" class="attention-list"></div>
+            </article>
+
+            <article class="panel span-two">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Portfolio progress</p>
+                  <h3>Accomplished by research group</h3>
+                </div>
+                <label class="compact-select">Sort
+                  <select id="homeSort">
+                    <option value="accomplished">Accomplished date</option>
+                    <option value="location">Location</option>
+                  </select>
+                </label>
+              </div>
+              <div id="groupProgress" class="bar-list"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Locations</p>
+                  <h3>Work across labs</h3>
+                </div>
+                <button class="text-action" type="button" data-view-link="labs">All labs</button>
+              </div>
+              <div id="homeLabs" class="location-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="view-notebooks" class="view" data-view="notebooks" role="tabpanel" hidden>
+          <div class="view-heading compact-heading">
+            <div>
+              <p class="eyebrow">Evidence workspace</p>
+              <h2>Notebooks</h2>
+              <p class="lede">Browse by project notebook, then open a page to review or update its scientific record.</p>
+            </div>
+            <button class="primary-action" type="button" data-open-editor>New entry</button>
+          </div>
+
+          <div class="notebook-workspace">
+            <aside class="notebook-library" aria-label="Notebook library">
+              <div class="pane-heading">
+                <div>
+                  <span class="pane-kicker">Library</span>
+                  <strong>Project notebooks</strong>
+                </div>
+                <span id="notebookCount" class="count-pill"></span>
+              </div>
+              <button class="library-item is-active" type="button" data-notebook-id="all">
+                <span class="notebook-swatch swatch-all"></span>
+                <span><strong>All notebooks</strong><small id="allEntryCount"></small></span>
+              </button>
+              <div id="notebookLibraryList"></div>
+            </aside>
+
+            <section class="entry-index" aria-label="Notebook pages">
+              <div class="pane-heading entry-pane-heading">
+                <div>
+                  <span class="pane-kicker">Pages</span>
+                  <strong id="entryIndexTitle">All entries</strong>
+                </div>
+                <button class="icon-action" type="button" data-open-editor aria-label="Create a notebook entry">+</button>
+              </div>
+              <div class="entry-tools">
+                <label>
+                  <span class="sr-only">Filter entries by status</span>
+                  <select id="entryStatusFilter">
+                    <option value="all">All statuses</option>
+                    <option value="Draft">Draft</option>
+                    <option value="Needs co-signature">Needs co-signature</option>
+                    <option value="Locked">Locked</option>
+                  </select>
+                </label>
+                <label>
+                  <span class="sr-only">Sort notebook entries</span>
+                  <select id="entrySort">
+                    <option value="updated">Last updated</option>
+                    <option value="accomplished">Accomplished date</option>
+                    <option value="location">Location</option>
+                  </select>
+                </label>
+              </div>
+              <div id="entryIndexList" class="entry-index-list"></div>
+            </section>
+
+            <article id="entryReader" class="entry-reader" aria-live="polite"></article>
+          </div>
+        </section>
+
+        <section id="view-editor" class="view" data-view="editor" role="tabpanel" hidden>
+          <div class="view-heading compact-heading editor-heading">
+            <div>
+              <p class="eyebrow" id="editorEyebrow">Notebook entry</p>
+              <h2 id="editorTitle">Create a new entry</h2>
+              <p class="lede">Capture the work once, then route it to review, the roadmap, and the research data lake.</p>
+            </div>
+            <div class="autosave-state"><span></span><strong id="editorSaveState">Ready</strong></div>
+          </div>
+
+          <form id="entryEditorForm" class="editor-layout">
+            <aside class="editor-outline">
+              <p class="pane-kicker">Entry sections</p>
+              <a href="#editor-context">1. Context</a>
+              <a href="#editor-plan">2. Objective &amp; plan</a>
+              <a href="#editor-record">3. Experimental record</a>
+              <a href="#editor-evidence">4. Evidence</a>
+              <a href="#editor-governance">5. Review &amp; governance</a>
+              <div class="completion-card">
+                <span>Entry completeness</span>
+                <strong id="entryCompleteness">0%</strong>
+                <div class="progress-track"><span id="entryCompletenessBar"></span></div>
+                <small>Required fields and evidence</small>
+              </div>
+            </aside>
+
+            <div class="editor-document">
+              <input id="editingEntryId" name="editingEntryId" type="hidden" />
+              <section id="editor-context" class="editor-section">
+                <div class="section-number">01</div>
+                <div class="editor-section-heading">
+                  <h3>Entry context</h3>
+                  <p>Connect this page to the project, experiment, location, and responsible researcher.</p>
+                </div>
+                <div class="form-grid three-col">
+                  <label>Notebook<select id="editorNotebook" name="notebookId" required></select></label>
+                  <label>Project<select id="editorProject" name="projectId" required></select></label>
+                  <label>Experiment<select id="editorExperiment" name="experimentId" required></select></label>
+                  <label>Entry mode<select id="editorMode" name="mode" required>
+                    <option value="REAL_LAB">Real lab</option>
+                    <option value="IN_SILICO">In silico</option>
+                    <option value="BRIDGE">Bridge / validation</option>
+                    <option value="GENERAL">General research note</option>
+                  </select></label>
+                  <label>Entry date<input id="editorDate" name="date" type="date" required /></label>
+                  <label>Researcher<input id="editorResearcher" name="researcher" required /></label>
+                </div>
+                <label class="full-field">Entry title<input id="editorEntryTitle" name="title" placeholder="A specific, searchable title" required /></label>
+              </section>
+
+              <section id="editor-plan" class="editor-section">
+                <div class="section-number">02</div>
+                <div class="editor-section-heading">
+                  <h3>Objective and plan</h3>
+                  <p>State the scientific intent before recording the work.</p>
+                </div>
+                <label class="full-field">Objective<textarea id="editorObjective" name="objective" placeholder="What question or decision does this work address?" required></textarea></label>
+                <div class="form-grid two-col">
+                  <label>Hypothesis or expectation<textarea id="editorHypothesis" name="hypothesis" placeholder="Expected direction or outcome"></textarea></label>
+                  <label>Success criterion<textarea id="editorSuccess" name="successCriterion" placeholder="What result would count as sufficient?" ></textarea></label>
+                </div>
+              </section>
+
+              <section id="editor-record" class="editor-section">
+                <div class="section-number">03</div>
+                <div class="editor-section-heading">
+                  <h3>Experimental record</h3>
+                  <p>Record enough detail that another person can reconstruct the work.</p>
+                </div>
+                <label class="full-field">Procedure, setup, or commands<textarea id="editorProcedure" name="procedure" class="large-textarea" placeholder="Protocol version, steps, settings, parameters, changes, and responsible person" required></textarea></label>
+                <div class="form-grid two-col">
+                  <label>Observations and deviations<textarea id="editorObservations" name="observations" placeholder="Unexpected results, errors, exclusions, or protocol deviations"></textarea></label>
+                  <label>Results and analysis<textarea id="editorResults" name="results" placeholder="Raw result summary, calculations, methods, and quantitative findings"></textarea></label>
+                </div>
+                <label class="full-field">Conclusion and next action<textarea id="editorConclusion" name="conclusion" placeholder="Interpretation, limitations, decision, and next step" required></textarea></label>
+              </section>
+
+              <section id="editor-evidence" class="editor-section">
+                <div class="section-number">04</div>
+                <div class="editor-section-heading">
+                  <h3>Evidence and data</h3>
+                  <p>Link original files. The production system will hash and register each asset on ingest.</p>
+                </div>
+                <div class="evidence-dropzone">
+                  <div class="drop-icon" aria-hidden="true">⇧</div>
+                  <div><strong>Attach source files</strong><span>Prototype: enter filenames below. Production: encrypted upload with file hash and access policy.</span></div>
+                </div>
+                <div class="form-grid three-col">
+                  <label>Raw data<input id="editorRawData" name="rawData" placeholder="run-04.csv, image-01.tif" /></label>
+                  <label>Analysis / code<input id="editorAnalysis" name="analysisFiles" placeholder="analysis.ipynb, report.html" /></label>
+                  <label>Images / figures<input id="editorImages" name="imageFiles" placeholder="setup.png, figure-02.svg" /></label>
+                </div>
+              </section>
+
+              <section id="editor-governance" class="editor-section">
+                <div class="section-number">05</div>
+                <div class="editor-section-heading">
+                  <h3>Review and governance</h3>
+                  <p>Classify the record before it can move downstream.</p>
+                </div>
+                <div class="form-grid three-col">
+                  <label>Confidentiality<select id="editorConfidentiality" name="confidentiality">
+                    <option value="Internal">Internal</option>
+                    <option value="Restricted">Restricted research</option>
+                    <option value="Controlled">Controlled / regulated</option>
+                    <option value="Publication">Approved for publication workflow</option>
+                  </select></label>
+                  <label>AI / agent use<select id="editorAiUse" name="aiUse">
+                    <option value="None">No AI used</option>
+                    <option value="Formatting">Formatting only</option>
+                    <option value="Organization">Literature or data organization</option>
+                    <option value="Drafting">Draft generation, human validation required</option>
+                  </select></label>
+                  <label>Reviewer<input id="editorReviewer" name="reviewer" placeholder="PI, witness, or designated reviewer" /></label>
+                </div>
+                <label class="check-card"><input id="editorIpFlag" name="ipFlag" type="checkbox" /><span><strong>Potential IP or disclosure risk</strong><small>Hold public export until PI/IP review is cleared.</small></span></label>
+              </section>
+
+              <footer class="editor-actions">
+                <button class="secondary-action" type="button" id="cancelEdit">Cancel</button>
+                <div>
+                  <button class="secondary-action" type="submit" value="draft">Save draft</button>
+                  <button class="primary-action" type="submit" value="signature">Submit for co-signature</button>
+                </div>
+              </footer>
+            </div>
+          </form>
+        </section>
+
+        <section id="view-roadmap" class="view" data-view="roadmap" role="tabpanel" hidden>
+          <div class="view-heading compact-heading">
+            <div>
+              <p class="eyebrow">Traceable planning</p>
+              <h2>Experiment roadmap</h2>
+              <p class="lede">See where every experiment belongs: program, project, aim, work package, entry, and evidence.</p>
+            </div>
+            <div class="filter-row">
+              <select id="roadmapProjectFilter" aria-label="Filter roadmap by project"></select>
+              <select id="roadmapSort" aria-label="Sort roadmap">
+                <option value="accomplished">Accomplished date</option>
+                <option value="location">Location</option>
+                <option value="due">Due date</option>
+              </select>
+            </div>
+          </div>
+          <div id="roadmapSummary" class="roadmap-summary"></div>
+          <article class="panel table-panel">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Experiment</th><th>Project path</th><th>Owner</th><th>Location</th><th>Status</th><th>Evidence</th><th>Date</th></tr></thead>
+                <tbody id="roadmapTable"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section id="view-labs" class="view" data-view="labs" role="tabpanel" hidden>
+          <div class="view-heading compact-heading">
+            <div>
+              <p class="eyebrow">Multi-location operations</p>
+              <h2>Labs and workspaces</h2>
+              <p class="lede">Physical, field, and computational environments in one operational view.</p>
+            </div>
+          </div>
+          <div id="labCards" class="lab-grid"></div>
+        </section>
+
+        <section id="view-people" class="view" data-view="people" role="tabpanel" hidden>
+          <div class="view-heading compact-heading">
+            <div>
+              <p class="eyebrow">Workload and throughput</p>
+              <h2>People and groups</h2>
+              <p class="lede">Accomplishment, in-progress work, overdue items, and notebook gaps by group and person.</p>
+            </div>
+          </div>
+          <div id="groupCards" class="group-grid"></div>
+          <article class="panel table-panel people-table-panel">
+            <div class="panel-heading"><div><p class="eyebrow">Individual view</p><h3>Researcher workload</h3></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Researcher</th><th>Group</th><th>Assigned</th><th>Accomplished</th><th>In progress</th><th>Needs review</th><th>Evidence gaps</th></tr></thead><tbody id="peopleTable"></tbody></table></div>
+          </article>
+        </section>
+
+        <section id="view-governance" class="view" data-view="governance" role="tabpanel" hidden>
+          <div class="view-heading compact-heading">
+            <div>
+              <p class="eyebrow">Controlled research memory</p>
+              <h2>Data, review, and security</h2>
+              <p class="lede">Review gates, data-lake readiness, lineage, and the controls required for regulated research records.</p>
+            </div>
+          </div>
+
+          <div class="governance-grid">
+            <article class="panel span-two">
+              <div class="panel-heading"><div><p class="eyebrow">Action required</p><h3>Review queue</h3></div><span id="reviewQueueTotal" class="count-pill"></span></div>
+              <div id="reviewQueue" class="review-queue"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-heading"><div><p class="eyebrow">Security posture</p><h3>Production controls</h3></div><span class="status-chip status-planned">Design</span></div>
+              <div id="securityControls" class="security-list"></div>
+              <p class="prototype-warning">This static prototype models policy states only. It is not approved for PHI, clinical, or confidential research data.</p>
+            </article>
+            <article class="panel">
+              <div class="panel-heading"><div><p class="eyebrow">Research memory</p><h3>Data lake layers</h3></div></div>
+              <div id="lakeLayers" class="lake-layers"></div>
+            </article>
+            <article class="panel span-two">
+              <div class="panel-heading"><div><p class="eyebrow">Machine-readable record</p><h3>Selected entry manifest</h3></div><span class="status-chip">JSON sidecar</span></div>
+              <pre id="manifestPreview" class="manifest-preview"></pre>
+            </article>
+            <article class="panel span-three">
+              <div class="panel-heading"><div><p class="eyebrow">Append-only activity</p><h3>Audit trail</h3></div></div>
+              <div id="auditTrail" class="audit-trail"></div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
