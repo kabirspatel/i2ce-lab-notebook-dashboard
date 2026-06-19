@@ -1,4 +1,4 @@
-const STORAGE_KEY = "i2ce-research-notebook-v4";
+const STORAGE_KEY = "i2ce-research-notebook-v5";
 const TODAY = "2026-06-19";
 
 const seedState = {
@@ -433,10 +433,23 @@ seedState.notebooks.push({
 });
 
 seedState.protocols = [
-  { id: "PROT-ROM-01", version: "1.4", mode: "IN_SILICO", title: "Rule-of-mixtures mechanical prediction", owner: "Materials Modeling", fields: ["Composition", "Density", "Voigt/Reuss bounds", "Fox Tg"] },
-  { id: "PROT-MECH-03", version: "2.1", mode: "REAL_LAB", title: "Tensile test for blend coupons", owner: "Mechanical Testing", fields: ["Sample geometry", "Conditioning", "Instrument settings", "Replicates"] },
-  { id: "PROT-VAL-02", version: "1.2", mode: "BRIDGE", title: "Prediction-to-measurement validation", owner: "Research Quality", fields: ["Linked entries", "Shared variables", "Agreement", "Next action"] },
+  { id: "PROT-ROM-01", version: "1.4", mode: "IN_SILICO", category: "Modeling", title: "Rule-of-mixtures mechanical prediction", owner: "Materials Modeling", requiredFields: ["recordKey", "sampleId", "replicateGroup", "virtualInputs", "prediction", "rawData"], steps: ["Confirm composition and component-property sources", "Convert mass fractions to volume fractions", "Calculate Voigt and Reuss property bounds", "Apply the Fox relation in kelvin for Tg", "Record assumptions, uncertainty, and the proposed real-lab test"] },
+  { id: "PROT-PROC-01", version: "1.0", mode: "REAL_LAB", category: "Processing", title: "Blend and sample processing record", owner: "Materials Processing", requiredFields: ["recordKey", "sampleId", "replicateGroup", "processVariant", "instrumentSettings", "realConditions", "rawData"], steps: ["Verify material lots and target composition", "! Confirm training, PPE, and equipment clearance", "Record processing method and all temperature zones", "Record residence time, speed, geometry, and cooling", "Label every output with Record ID, Sample ID, and replicate"] },
+  { id: "PROT-DSC-01", version: "1.0", mode: "REAL_LAB", category: "Thermal", title: "Three-cycle DSC characterization", owner: "Thermal Analysis", requiredFields: ["recordKey", "sampleId", "replicateGroup", "instrumentSettings", "measuredTg", "measuredTm", "rawData", "analysisFiles"], steps: ["Verify DSC calibration and pan tare", "Record sample mass [mg]", "! Use thermal PPE when handling hot pans", "Run -80 C to 220 C at 10 C/min for three cycles", "Export raw thermogram and calculate Tg, Tm, and transitions"] },
+  { id: "PROT-MECH-03", version: "2.1", mode: "REAL_LAB", category: "Mechanical", title: "Tensile test for blend coupons", owner: "Mechanical Testing", requiredFields: ["recordKey", "sampleId", "replicateGroup", "instrumentSettings", "measuredModulus", "measuredTensile", "rawData", "analysisFiles"], steps: ["Condition specimens and record environment", "Verify specimen geometry and replicate identity", "! Confirm machine guards and eye protection", "Run tensile method at the approved crosshead speed", "Export raw force-displacement data and calculate properties"] },
+  { id: "PROT-COMP-01", version: "0.9", mode: "REAL_LAB", category: "Composting", title: "Controlled bottle composting study", owner: "Biodegradation Team", requiredFields: ["recordKey", "sampleId", "replicateGroup", "realMaterials", "realConditions", "instrumentSettings", "rawData", "imageFiles"], steps: ["Confirm full-bottle test article and glass containment", "Record soil or aqueous condition, moisture, and microbial source", "! Validate stable location, containment, and gas-monitoring safety", "Record temperature, humidity, gas release, mass, and visual condition", "Capture time-stamped images and document every disturbance"] },
+  { id: "PROT-VAL-02", version: "1.2", mode: "BRIDGE", category: "Validation", title: "Prediction-to-measurement validation", owner: "Research Quality", requiredFields: ["recordKey", "linkedVirtualEntryId", "linkedRealEntryId", "sharedVariable", "agreement", "analysisFiles"], steps: ["Link the approved virtual prediction", "Link the corresponding real-lab record", "Compare shared variables using units and acceptance limits", "Document agreement, discrepancy, and model limitations", "Record the decision and next experiment"] },
 ];
+seedState.protocols.forEach((protocol) => {
+  protocol.acceptanceCriteria = {
+    Modeling: "All assumptions and units recorded; prediction includes quantitative bounds.",
+    Processing: "All processing parameters and sample identifiers recorded with no unresolved safety deviation.",
+    Thermal: "Three valid cycles; raw thermogram linked; Tg and Tm reported with units.",
+    Mechanical: "All approved replicates tested; raw export linked; calculated properties include units.",
+    Composting: "Time series, conditions, gas/temperature observations, mass, and images are complete.",
+    Validation: "Virtual and real entries linked; comparison and disposition documented.",
+  }[protocol.category];
+});
 
 const matrixSystems = [
   { key: "MIX-M002", mix: "M002", system: "PLA / TPS", composition: "79.5 / 19.5 wt% + 1 wt% enzyme", density: 1.247, modulusLow: 1470, modulusHigh: 2910, tensileLow: 17.6, tensileHigh: 41.2, tg: 31.8, measuredModulus: 2350, measuredTensile: 38.4, agreement: "Yes" },
@@ -543,12 +556,28 @@ matrixSystems.forEach((row, index) => {
   });
 });
 
+seedState.tasks = [
+  { id: "TSK-001", projectId: "PRJ-004", experimentId: "EXP-008", protocolId: "PROT-ROM-01", title: "Complete M002 virtual property model", owner: "Kabir Patel", startDate: "2026-06-15", dueDate: "2026-06-17", status: "Complete", progress: 100, notes: "Release prediction to coupon testing." },
+  { id: "TSK-002", projectId: "PRJ-004", experimentId: "EXP-009", protocolId: "PROT-ROM-01", title: "Complete M003 virtual property model", owner: "Avery Morgan", startDate: "2026-06-16", dueDate: "2026-06-18", status: "Complete", progress: 100, notes: "Model and assumptions locked." },
+  { id: "TSK-003", projectId: "PRJ-004", experimentId: "EXP-010", protocolId: "PROT-DSC-01", title: "Run four-sample DSC series", owner: "Mason Hardwick", startDate: "2026-06-19", dueDate: "2026-06-22", status: "In progress", progress: 35, notes: "Three cycles, -80 C to 220 C, 10 C/min." },
+  { id: "TSK-004", projectId: "PRJ-004", experimentId: "EXP-010", protocolId: "PROT-PROC-01", title: "Document 3D-print processing window", owner: "Joseph Romanos", startDate: "2026-06-19", dueDate: "2026-06-23", status: "In progress", progress: 20, notes: "Mark as placeholder for injection molding." },
+  { id: "TSK-005", projectId: "PRJ-004", experimentId: "EXP-011", protocolId: "PROT-COMP-01", title: "Finalize composting setup and sensors", owner: "Elisabeth", startDate: "2026-06-18", dueDate: "2026-06-22", status: "Blocked", progress: 15, notes: "Needs containment dimensions and gas sensor confirmation." },
+  { id: "TSK-006", projectId: "PRJ-004", experimentId: "EXP-011", protocolId: "PROT-COMP-01", title: "Start bottle composting runs", owner: "Samil", startDate: "2026-06-23", dueDate: "2026-07-13", status: "Not started", progress: 0, notes: "Thirteen controlled test beds planned." },
+  { id: "TSK-007", projectId: "PRJ-004", experimentId: "EXP-010", protocolId: "PROT-MECH-03", title: "Test tensile coupon replicates", owner: "Mason Hardwick", startDate: "2026-06-23", dueDate: "2026-06-27", status: "Not started", progress: 0, notes: "Create E1, E2, and E3 records." },
+  { id: "TSK-008", projectId: "PRJ-004", experimentId: "EXP-008", protocolId: "PROT-VAL-02", title: "Validate M002 virtual-to-real twin", owner: "Kabir Patel", startDate: "2026-06-18", dueDate: "2026-06-19", status: "Complete", progress: 100, notes: "Bridge record locked." },
+  { id: "TSK-009", projectId: "PRJ-001", experimentId: "EXP-002", protocolId: "", title: "Repeat microscopy region C", owner: "Marcos Lee", startDate: "2026-06-19", dueDate: "2026-06-20", status: "In progress", progress: 60, notes: "Scale reference must be visible." },
+  { id: "TSK-010", projectId: "PRJ-002", experimentId: "EXP-003", protocolId: "", title: "Inspect field sensor enclosure", owner: "Owen Brooks", startDate: "2026-06-19", dueDate: "2026-06-22", status: "In progress", progress: 45, notes: "Investigate endpoint drift." },
+];
+
+const characterizationCategories = ["Modeling", "Processing", "Thermal", "Mechanical", "Composting", "Validation"];
+
 const pageTitles = {
   home: "Home",
   notebooks: "Notebooks",
   editor: "Notebook entry",
   roadmap: "Experiment roadmap",
   matrix: "Experiment matrix",
+  protocols: "Protocols",
   labs: "Labs and workspaces",
   people: "People and groups",
   governance: "Data, review, and security",
@@ -567,6 +596,7 @@ document.addEventListener("DOMContentLoaded", () => {
   wireNotebookWorkspace();
   wireEditor();
   wireFilters();
+  wireOperations();
   renderAll();
   prepareBlankEditor();
 });
@@ -581,6 +611,7 @@ function loadState() {
   try {
     const parsed = JSON.parse(raw);
     parsed.protocols ||= structuredClone(seedState.protocols);
+    parsed.tasks ||= structuredClone(seedState.tasks);
     parsed.entries.forEach(normalizeEntry);
     return parsed;
   } catch {
@@ -679,11 +710,13 @@ function wireEditor() {
   document.getElementById("editorMode").addEventListener("change", (event) => {
     updateModePanels(event.target.value);
     populateProtocolSelect(event.target.value);
+    renderProtocolExecution();
   });
 
   document.getElementById("editorProtocol").addEventListener("change", (event) => {
     const protocol = state.protocols.find((row) => row.id === event.target.value);
     setField("editorProtocolVersion", protocol?.version || "");
+    renderProtocolExecution();
   });
 
   document.getElementById("editorNotebook").addEventListener("change", (event) => {
@@ -710,12 +743,13 @@ function wireFilters() {
   ["entryStatusFilter", "entrySort"].forEach((id) => {
     document.getElementById(id).addEventListener("change", renderNotebookWorkspace);
   });
-  document.getElementById("homeSort").addEventListener("change", renderHome);
   document.getElementById("roadmapProjectFilter").addEventListener("change", renderRoadmap);
   document.getElementById("roadmapSort").addEventListener("change", renderRoadmap);
   document.getElementById("matrixProjectFilter").addEventListener("change", renderMatrix);
   document.getElementById("matrixStatusFilter").addEventListener("change", renderMatrix);
   document.getElementById("experimentMatrixTable").addEventListener("click", (event) => {
+    const promote = event.target.closest("[data-promote-record]");
+    if (promote) { promoteVirtualTwin(promote.dataset.promoteRecord); return; }
     const row = event.target.closest("[data-record-key]");
     if (!row) return;
     selectedMatrixRecordKey = row.dataset.recordKey;
@@ -735,11 +769,46 @@ function wireFilters() {
   });
 }
 
+function wireOperations() {
+  const taskForm = document.getElementById("taskForm");
+  document.getElementById("toggleTaskForm").addEventListener("click", () => {
+    taskForm.hidden = !taskForm.hidden;
+    if (!taskForm.hidden) {
+      taskForm.elements.startDate.value = TODAY;
+      taskForm.elements.dueDate.value = TODAY;
+    }
+  });
+  document.getElementById("cancelTask").addEventListener("click", () => { taskForm.hidden = true; });
+  taskForm.addEventListener("submit", handleTaskSubmit);
+  ["ganttProjectFilter", "ganttOwnerFilter", "ganttStatusFilter"].forEach((id) => document.getElementById(id).addEventListener("change", renderHome));
+  document.getElementById("todayButton").addEventListener("click", () => { document.getElementById("ganttStatusFilter").value = "all"; renderHome(); });
+  document.getElementById("ganttChart").addEventListener("click", handleTaskAction);
+  document.getElementById("todayAssignments").addEventListener("click", handleTaskAction);
+
+  const protocolForm = document.getElementById("protocolForm");
+  document.getElementById("toggleProtocolForm").addEventListener("click", () => { protocolForm.hidden = !protocolForm.hidden; });
+  document.getElementById("cancelProtocol").addEventListener("click", () => { protocolForm.hidden = true; });
+  protocolForm.addEventListener("submit", handleProtocolSubmit);
+  document.getElementById("protocolAdminList").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-protocol-action]");
+    if (!button) return;
+    if (button.dataset.protocolAction === "archive") {
+      const protocol = state.protocols.find((row) => row.id === button.dataset.protocolId);
+      protocol.archived = !protocol.archived;
+      persistState();
+      renderProtocols();
+    }
+  });
+  document.getElementById("exportJson").addEventListener("click", exportResearchPackage);
+  document.getElementById("exportCsv").addEventListener("click", exportMatrixCsv);
+}
+
 function renderAll() {
   renderHome();
   renderNotebookWorkspace();
   renderRoadmap();
   renderMatrix();
+  renderProtocols();
   renderLabs();
   renderPeople();
   renderGovernance();
@@ -751,7 +820,7 @@ function renderNavigationCount() {
   document.getElementById("reviewNavCount").textContent = count;
 }
 
-function renderHome() {
+function renderHomeLegacy() {
   const inProgress = state.experiments.filter((row) => row.status === "Experiment In Progress").length;
   const accomplished = state.experiments.filter((row) => row.status === "Accomplished").length;
   const needsReview = state.entries.filter((row) => row.status === "Needs co-signature" || row.ipFlag).length;
@@ -827,6 +896,138 @@ function renderHome() {
       </div>
     `;
   }).join("");
+}
+
+function renderHome() {
+  populateSelect(document.getElementById("taskProject"), state.projects.map((project) => ({ value: project.id, label: project.title })), document.getElementById("taskProject").value || state.projects[0]?.id);
+  const projectFilter = document.getElementById("ganttProjectFilter");
+  const ownerFilter = document.getElementById("ganttOwnerFilter");
+  const selectedProject = projectFilter.value || "all";
+  const selectedOwner = ownerFilter.value || "all";
+  populateSelect(projectFilter, [{ value: "all", label: "All projects" }, ...state.projects.map((project) => ({ value: project.id, label: project.title }))], selectedProject);
+  populateSelect(ownerFilter, [{ value: "all", label: "All owners" }, ...unique(state.tasks.map((task) => task.owner)).map((owner) => ({ value: owner, label: owner }))], selectedOwner);
+  const selectedStatus = document.getElementById("ganttStatusFilter").value || "all";
+  const tasks = state.tasks
+    .filter((task) => selectedProject === "all" || task.projectId === selectedProject)
+    .filter((task) => selectedOwner === "all" || task.owner === selectedOwner)
+    .filter((task) => selectedStatus === "all" || task.status === selectedStatus)
+    .sort((a, b) => a.startDate.localeCompare(b.startDate));
+  const dates = ganttDates(tasks);
+  const dateColumns = `280px 150px 112px repeat(${dates.length}, minmax(36px, 1fr)) 118px`;
+  document.getElementById("ganttSummary").innerHTML = `<span><strong>${tasks.filter((task) => task.status !== "Complete").length}</strong> open</span><span><strong>${tasks.filter((task) => task.status === "Blocked").length}</strong> blocked</span><span><strong>${tasks.filter((task) => task.status === "Complete").length}</strong> complete</span>`;
+  const header = `<div class="gantt-row gantt-header" style="grid-template-columns:${dateColumns}"><div>Task</div><div>Owner</div><div>Status</div>${dates.map((date) => `<div class="gantt-day${date === TODAY ? " is-today" : ""}"><strong>${new Date(`${date}T12:00:00`).toLocaleDateString("en-US", { weekday: "short" })}</strong><span>${new Date(`${date}T12:00:00`).getDate()}</span></div>`).join("")}<div>Action</div></div>`;
+  const rows = tasks.map((task) => {
+    const project = getProject(task.projectId);
+    return `<div class="gantt-row" style="grid-template-columns:${dateColumns}">
+      <div class="gantt-task"><strong>${escapeHtml(task.title)}</strong><span>${escapeHtml(project.title)}${task.protocolId ? ` · ${escapeHtml(task.protocolId)}` : ""}</span></div>
+      <div class="gantt-owner">${initials(task.owner)}<span>${escapeHtml(task.owner)}</span></div>
+      <div><button class="task-status task-${slugify(task.status)}" type="button" data-task-action="advance" data-task-id="${task.id}">${escapeHtml(task.status)}</button></div>
+      ${dates.map((date) => `<div class="gantt-cell${date === TODAY ? " is-today" : ""}">${date >= task.startDate && date <= task.dueDate ? `<span class="gantt-bar task-${slugify(task.status)}" title="${escapeHtml(task.title)}"></span>` : ""}</div>`).join("")}
+      <div>${task.experimentId ? `<button class="text-action" type="button" data-task-action="start" data-task-id="${task.id}">${task.status === "Complete" ? "Open record" : "Start notebook"}</button>` : ""}</div>
+    </div>`;
+  }).join("");
+  document.getElementById("ganttChart").innerHTML = header + (rows || `<div class="empty-state"><div><strong>No tasks match these filters</strong><span>Change a filter or add a task.</span></div></div>`);
+
+  const todayTasks = state.tasks.filter((task) => task.startDate <= TODAY && task.dueDate >= TODAY && task.status !== "Complete");
+  document.getElementById("todayAssignments").innerHTML = todayTasks.length ? todayTasks.map((task) => `<div class="assignment-row"><span class="assignment-date">${formatShortDate(task.dueDate)}</span><div><strong>${escapeHtml(task.title)}</strong><small>${escapeHtml(task.owner)} · ${escapeHtml(getProject(task.projectId).title)}</small></div><button class="secondary-action" type="button" data-task-action="start" data-task-id="${task.id}">Open</button></div>`).join("") : `<p class="empty-copy">No active assignments today.</p>`;
+  document.getElementById("upcomingMilestones").innerHTML = state.tasks.filter((task) => task.status !== "Complete").sort((a, b) => a.dueDate.localeCompare(b.dueDate)).slice(0, 5).map((task) => `<div class="milestone-row"><span>${formatShortDate(task.dueDate)}</span><div><strong>${escapeHtml(task.title)}</strong><small>${escapeHtml(task.owner)}</small></div><i class="milestone-dot task-${slugify(task.status)}"></i></div>`).join("");
+}
+
+function ganttDates(tasks) {
+  const starts = tasks.map((task) => task.startDate).filter(Boolean);
+  const ends = tasks.map((task) => task.dueDate).filter(Boolean);
+  const first = new Date(`${starts.sort()[0] || TODAY}T12:00:00`);
+  const last = new Date(`${ends.sort().at(-1) || TODAY}T12:00:00`);
+  const maxLast = new Date(first); maxLast.setDate(first.getDate() + 20);
+  if (last > maxLast) last.setTime(maxLast.getTime());
+  const dates = [];
+  for (const cursor = new Date(first); cursor <= last; cursor.setDate(cursor.getDate() + 1)) dates.push(cursor.toISOString().slice(0, 10));
+  return dates;
+}
+
+function handleTaskSubmit(event) {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  state.tasks.push({ id: nextId("TSK", state.tasks), projectId: form.get("projectId"), experimentId: "", protocolId: "", title: form.get("title").trim(), owner: form.get("owner").trim(), startDate: form.get("startDate"), dueDate: form.get("dueDate"), status: form.get("status"), progress: form.get("status") === "Complete" ? 100 : 0, notes: form.get("notes").trim() });
+  pushAudit("Kabir Patel", "Created project task", state.tasks.at(-1).id);
+  persistState();
+  event.currentTarget.reset();
+  event.currentTarget.hidden = true;
+  renderHome();
+  showToast("Task added to the research schedule.");
+}
+
+function handleTaskAction(event) {
+  const button = event.target.closest("[data-task-action]");
+  if (!button) return;
+  const task = state.tasks.find((row) => row.id === button.dataset.taskId);
+  if (!task) return;
+  if (button.dataset.taskAction === "advance") {
+    const statuses = ["Not started", "In progress", "Blocked", "Complete"];
+    task.status = statuses[(statuses.indexOf(task.status) + 1) % statuses.length];
+    task.progress = { "Not started": 0, "In progress": 50, Blocked: 25, Complete: 100 }[task.status];
+    persistState();
+    renderHome();
+    return;
+  }
+  const existing = state.entries.find((entry) => entry.experimentId === task.experimentId && (!task.protocolId || entry.protocolId === task.protocolId));
+  if (existing) openEditor(existing.id);
+  else openEditorForTask(task);
+}
+
+function openEditorForTask(task) {
+  prepareBlankEditor();
+  const experiment = getExperiment(task.experimentId);
+  const protocol = state.protocols.find((row) => row.id === task.protocolId);
+  if (!experiment) return;
+  populateEditorSelects({ projectId: task.projectId, experimentId: task.experimentId, notebookId: state.notebooks.find((row) => row.projectId === task.projectId)?.id, mode: protocol?.mode || experiment.mode, protocolId: protocol?.id });
+  setField("editorProject", task.projectId);
+  setField("editorNotebook", state.notebooks.find((row) => row.projectId === task.projectId)?.id);
+  setField("editorExperiment", task.experimentId);
+  setField("editorMode", protocol?.mode || experiment.mode);
+  setField("editorResearcher", task.owner);
+  setField("editorEntryTitle", task.title);
+  setField("editorObjective", task.notes);
+  populateProtocolSelect(protocol?.mode || experiment.mode, protocol?.id);
+  updateModePanels(protocol?.mode || experiment.mode);
+  renderProtocolExecution();
+  switchView("editor");
+}
+
+function handleProtocolSubmit(event) {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  const id = form.get("id").trim().toUpperCase();
+  const existing = state.protocols.find((row) => row.id === id);
+  const protocol = { id, title: form.get("title").trim(), version: form.get("version").trim(), mode: form.get("mode"), category: form.get("category"), owner: form.get("owner").trim(), requiredFields: splitList(form.get("requiredFields")), acceptanceCriteria: form.get("acceptanceCriteria").trim(), steps: String(form.get("steps")).split("\n").map((step) => step.trim()).filter(Boolean), archived: false };
+  if (existing) Object.assign(existing, protocol); else state.protocols.push(protocol);
+  pushAudit("Kabir Patel", existing ? "Updated protocol" : "Created protocol", id);
+  persistState();
+  event.currentTarget.reset();
+  event.currentTarget.hidden = true;
+  renderProtocols();
+  showToast(`${id} saved.`);
+}
+
+function renderProtocols() {
+  const target = document.getElementById("protocolAdminList");
+  target.innerHTML = state.protocols.map((protocol) => `<article class="panel protocol-admin-card${protocol.archived ? " is-archived" : ""}"><div class="protocol-card-heading"><div><span class="mode-chip">${modeLabel(protocol.mode)}</span><span class="status-chip">${escapeHtml(protocol.category || "General")}</span></div><button class="text-action" type="button" data-protocol-action="archive" data-protocol-id="${protocol.id}">${protocol.archived ? "Restore" : "Archive"}</button></div><h3>${escapeHtml(protocol.id)} · ${escapeHtml(protocol.title)}</h3><p>Version ${escapeHtml(protocol.version)} · ${escapeHtml(protocol.owner)}</p><ol>${protocol.steps.map((step) => `<li class="${step.startsWith("!") ? "protocol-warning" : ""}">${escapeHtml(step.replace(/^!\s*/, ""))}</li>`).join("")}</ol>${protocol.acceptanceCriteria ? `<div class="acceptance-rule"><strong>Acceptance</strong><span>${escapeHtml(protocol.acceptanceCriteria)}</span></div>` : ""}<small>Required: ${escapeHtml(protocol.requiredFields.map(humanize).join(" · "))}</small></article>`).join("");
+}
+
+function exportResearchPackage() {
+  downloadFile(`i2ce-research-package-${TODAY}.json`, JSON.stringify({ schema: "i2ce-research-memory/v1", exportedAt: new Date().toISOString(), projects: state.projects, tasks: state.tasks, protocols: state.protocols, entries: state.entries.map(buildManifest), auditEvents: state.auditEvents }, null, 2), "application/json");
+}
+
+function exportMatrixCsv() {
+  const rows = [["record_id", "system", "composition", "virtual_runs", "real_runs", "bridge_runs", "validation"], ...buildMatrixRecords().map((record) => [record.recordKey, record.sampleSystem, record.composition, record.counts.IN_SILICO, record.counts.REAL_LAB, record.counts.BRIDGE, record.validation])];
+  downloadFile(`i2ce-matrix-${TODAY}.csv`, rows.map((row) => row.map((cell) => `"${String(cell ?? "").replaceAll('"', '""')}"`).join(",")).join("\n"), "text/csv");
+}
+
+function downloadFile(filename, contents, type) {
+  const url = URL.createObjectURL(new Blob([contents], { type }));
+  const link = document.createElement("a");
+  link.href = url; link.download = filename; link.click();
+  URL.revokeObjectURL(url);
 }
 
 function renderNotebookWorkspace() {
@@ -917,7 +1118,8 @@ function renderEntryReader() {
     <div class="reader-meta">
       <span>${formatLongDate(entry.date)}</span><span>${escapeHtml(entry.researcher)}</span><span>${escapeHtml(project.title)}</span><span>${escapeHtml(lab.name)}</span><span class="mode-chip">${modeLabel(entry.mode)}</span><span class="status-chip ${statusClass(entry.status)}">${escapeHtml(entry.status)}</span>
     </div>
-    <section class="reader-section"><h3>Common record context</h3><div class="evidence-list"><span class="evidence-chip">Record: ${escapeHtml(entry.recordKey || "Not assigned")}</span><span class="evidence-chip">Protocol: ${escapeHtml(entry.protocolId || "Not assigned")} ${escapeHtml(entry.protocolVersion || "")}</span><span class="evidence-chip">System: ${escapeHtml(entry.sampleSystem || "Not recorded")}</span>${entry.tags.map((tag) => `<span class="evidence-chip">#${escapeHtml(tag)}</span>`).join("")}</div>${entry.composition ? `<p>${escapeHtml(entry.composition)}</p>` : ""}</section>
+    <section class="reader-section"><h3>Common record context</h3><div class="evidence-list"><span class="evidence-chip">Record: ${escapeHtml(entry.recordKey || "Not assigned")}</span><span class="evidence-chip">Sample: ${escapeHtml(entry.sampleId || "Not assigned")}</span><span class="evidence-chip">Replicate: ${escapeHtml(entry.replicateGroup || "Not assigned")}</span><span class="evidence-chip">Protocol: ${escapeHtml(entry.protocolId || "Not assigned")} ${escapeHtml(entry.protocolVersion || "")}</span><span class="evidence-chip">Process: ${escapeHtml(entry.processVariant || "Not recorded")}</span><span class="evidence-chip">System: ${escapeHtml(entry.sampleSystem || "Not recorded")}</span>${entry.tags.map((tag) => `<span class="evidence-chip">#${escapeHtml(tag)}</span>`).join("")}</div>${entry.composition ? `<p>${escapeHtml(entry.composition)}</p>` : ""}</section>
+    ${entry.protocolId ? `<section class="reader-section"><h3>Protocol execution</h3><div class="reader-protocol-steps">${(state.protocols.find((row) => row.id === entry.protocolId)?.steps || []).map((step, index) => `<span class="${entry.protocolSteps[index] ? "is-complete" : ""}">${entry.protocolSteps[index] ? "✓" : "○"} ${escapeHtml(step.replace(/^!\s*/, ""))}</span>`).join("")}</div></section>` : ""}
     <section class="reader-section"><h3>Objective</h3><p>${escapeHtml(entry.objective)}</p></section>
     <section class="reader-section"><h3>Hypothesis / expectation</h3><p>${escapeHtml(entry.hypothesis || "Not recorded")}</p></section>
     <section class="reader-section"><h3>Procedure, setup, or commands</h3><p>${escapeHtml(entry.procedure)}</p></section>
@@ -926,7 +1128,7 @@ function renderEntryReader() {
     <section class="reader-section"><h3>Results and analysis</h3><p>${escapeHtml(entry.results || "Analysis pending")}</p></section>
     <section class="reader-section"><h3>Conclusion and next action</h3><p>${escapeHtml(entry.conclusion)}</p></section>
     <section class="reader-section"><h3>Evidence</h3><div class="evidence-list">${files.length ? files.map(([kind, file]) => `<span class="evidence-chip">${kind} · ${escapeHtml(file)}</span>`).join("") : `<span class="status-chip status-warning">No source files linked</span>`}</div></section>
-    <section class="reader-section"><h3>Governance</h3><div class="evidence-list"><span class="evidence-chip">${escapeHtml(entry.confidentiality)}</span><span class="evidence-chip">AI: ${escapeHtml(entry.aiUse)}</span>${entry.ipFlag ? `<span class="status-chip status-danger">IP review hold</span>` : ""}<span class="evidence-chip">Reviewer: ${escapeHtml(entry.reviewer || "Unassigned")}</span></div></section>
+    <section class="reader-section"><h3>Governance and signatures</h3><div class="evidence-list"><span class="evidence-chip">${escapeHtml(entry.confidentiality)}</span><span class="evidence-chip">AI: ${escapeHtml(entry.aiUse)}</span>${entry.ipFlag ? `<span class="status-chip status-danger">IP review hold</span>` : ""}<span class="evidence-chip">Reviewer: ${escapeHtml(entry.reviewer || "Unassigned")}</span></div><div class="signature-grid"><span><small>Researcher signature</small><strong>${escapeHtml(entry.researcherSignature?.actor || "Pending")}</strong><time>${entry.researcherSignature ? formatDateTime(entry.researcherSignature.timestamp) : ""}</time></span><span><small>Supervisor signature</small><strong>${escapeHtml(entry.reviewerSignature?.actor || "Pending")}</strong><time>${entry.reviewerSignature ? formatDateTime(entry.reviewerSignature.timestamp) : ""}</time></span></div></section>
     ${entry.amendmentOf ? `<div class="amendment-callout"><strong>Amendment:</strong> This record preserves a correction to ${escapeHtml(entry.amendmentOf)}; the original remains unchanged.</div>` : ""}
     ${entry.locked ? `<div class="locked-callout"><strong>Locked record:</strong> This signed, co-reviewed entry is append-only. Corrections create a linked amendment.</div>` : ""}
   `;
@@ -943,7 +1145,9 @@ function prepareBlankEditor() {
   document.getElementById("editorDate").value = TODAY;
   document.getElementById("editorResearcher").value = "Kabir Patel";
   setField("editorRunNumber", 1);
+  setField("editorReplicateGroup", "E1");
   updateModePanels(document.getElementById("editorMode").value);
+  renderProtocolExecution();
   setEditorSaveState("Ready", false);
   updateEntryCompleteness();
 }
@@ -967,8 +1171,11 @@ function openEditor(entryId = "", asAmendment = false) {
     populateLinkedEntrySelects(source.projectId, source.modeData?.linkedVirtualEntryId, source.modeData?.linkedRealEntryId);
     setField("editorRecordKey", source.recordKey);
     setField("editorRunNumber", source.runNumber);
+    setField("editorReplicateGroup", source.replicateGroup);
+    setField("editorSampleId", source.sampleId);
     setField("editorTags", source.tags.join(", "));
     setField("editorProtocolVersion", source.protocolVersion);
+    setField("editorProcessVariant", source.processVariant);
     setField("editorSampleSystem", source.sampleSystem);
     setField("editorComposition", source.composition);
     setField("editorDate", TODAY && asAmendment ? TODAY : source.date);
@@ -1014,6 +1221,7 @@ function openEditor(entryId = "", asAmendment = false) {
     setField("editorAgreement", source.modeData?.agreement || "Pending");
     setField("editorBridgeNotes", source.modeData?.notes);
     document.getElementById("editorIpFlag").checked = source.ipFlag;
+    renderProtocolExecution(source.protocolSteps);
     updateEntryCompleteness();
   }
   switchView("editor");
@@ -1073,6 +1281,17 @@ function updateModePanels(mode) {
   document.querySelectorAll("[data-mode-card]").forEach((card) => card.classList.toggle("is-active", card.dataset.modeCard === mode));
 }
 
+function renderProtocolExecution(savedSteps = null) {
+  const target = document.getElementById("protocolExecution");
+  const protocol = state.protocols.find((row) => row.id === document.getElementById("editorProtocol").value);
+  if (!protocol) {
+    target.innerHTML = `<div class="protocol-empty">Select a protocol to load its required recipe and completion gates.</div>`;
+    return;
+  }
+  const checked = savedSteps || {};
+  target.innerHTML = `<div class="protocol-execution-heading"><div><p class="eyebrow">Required recipe</p><h4>${escapeHtml(protocol.id)} · ${escapeHtml(protocol.title)}</h4></div><span class="status-chip">v${escapeHtml(protocol.version)}</span></div><div class="protocol-step-list">${protocol.steps.map((step, index) => `<label class="protocol-step${step.startsWith("!") ? " is-warning" : ""}"><input type="checkbox" name="protocolStep" value="${index}" ${checked[index] ? "checked" : ""}/><span><strong>${index + 1}</strong>${escapeHtml(step.replace(/^!\s*/, ""))}</span></label>`).join("")}</div>${protocol.acceptanceCriteria ? `<div class="acceptance-rule"><strong>Acceptance criteria</strong><span>${escapeHtml(protocol.acceptanceCriteria)}</span></div>` : ""}<p class="field-note">All steps and protocol-required fields must be complete before researcher signature.</p>`;
+}
+
 function handleEntrySubmit(event) {
   event.preventDefault();
   const action = event.submitter?.value || "draft";
@@ -1084,7 +1303,19 @@ function handleEntrySubmit(event) {
     return;
   }
 
-  const rawData = splitList(form.get("rawData"));
+  const rawUploads = fileMetadata(form.getAll("rawUploads"));
+  const analysisUploads = fileMetadata(form.getAll("analysisUploads"));
+  const imageUploads = fileMetadata(form.getAll("imageUploads"));
+  const rawData = unique([...splitList(form.get("rawData")), ...rawUploads.map((file) => file.name)]);
+  const analysisFiles = unique([...splitList(form.get("analysisFiles")), ...analysisUploads.map((file) => file.name)]);
+  const imageFiles = unique([...splitList(form.get("imageFiles")), ...imageUploads.map((file) => file.name)]);
+  const protocol = state.protocols.find((row) => row.id === form.get("protocolId"));
+  const protocolSteps = Object.fromEntries(form.getAll("protocolStep").map((index) => [index, true]));
+  const missingRequirements = action === "signature" ? protocolMissingRequirements(protocol, form, { rawData, analysisFiles, imageFiles, protocolSteps }) : [];
+  if (missingRequirements.length) {
+    showToast(`Complete before signing: ${missingRequirements.slice(0, 3).join(", ")}.`);
+    return;
+  }
   if (action === "signature" && rawData.length === 0) {
     showToast("Link at least one raw evidence file before submitting for co-signature.");
     document.getElementById("editorRawData").focus();
@@ -1101,9 +1332,13 @@ function handleEntrySubmit(event) {
     mode: form.get("mode"),
     recordKey: form.get("recordKey").trim(),
     runNumber: Number.parseInt(form.get("runNumber"), 10) || 1,
+    replicateGroup: form.get("replicateGroup").trim(),
+    sampleId: form.get("sampleId").trim(),
     tags: splitList(form.get("tags")),
     protocolId: form.get("protocolId"),
     protocolVersion: form.get("protocolVersion").trim(),
+    protocolSteps,
+    processVariant: form.get("processVariant"),
     sampleSystem: form.get("sampleSystem").trim(),
     composition: form.get("composition").trim(),
     title: form.get("title").trim(),
@@ -1117,13 +1352,15 @@ function handleEntrySubmit(event) {
     results: form.get("results").trim(),
     conclusion: form.get("conclusion").trim(),
     rawData,
-    analysisFiles: splitList(form.get("analysisFiles")),
-    imageFiles: splitList(form.get("imageFiles")),
+    analysisFiles,
+    imageFiles,
+    fileAssets: [...rawUploads.map((file) => ({ ...file, kind: "raw" })), ...analysisUploads.map((file) => ({ ...file, kind: "analysis" })), ...imageUploads.map((file) => ({ ...file, kind: "image" }))],
     confidentiality: form.get("confidentiality"),
     aiUse: form.get("aiUse"),
     reviewer: form.get("reviewer").trim(),
     ipFlag: form.get("ipFlag") === "on",
     signed: action === "signature",
+    researcherSignature: action === "signature" ? { actor: form.get("researcher").trim(), timestamp: now, method: "authenticated-prototype-session" } : existing?.researcherSignature || null,
     reviewed: false,
     locked: false,
     status: action === "signature" ? "Needs co-signature" : "Draft",
@@ -1153,6 +1390,22 @@ function handleEntrySubmit(event) {
   setEditorSaveState(action === "signature" ? "Submitted" : "Saved", false);
   showToast(action === "signature" ? `${entry.id} sent for co-signature.` : `${entry.id} saved as a draft.`);
   switchView("notebooks");
+}
+
+function fileMetadata(values) {
+  return values.filter((file) => file instanceof File && file.name).map((file) => ({ name: file.name, size: file.size, type: file.type || "application/octet-stream", lastModified: new Date(file.lastModified).toISOString(), hashStub: hashStub(`${file.name}:${file.size}:${file.lastModified}`) }));
+}
+
+function protocolMissingRequirements(protocol, form, evidence) {
+  if (!protocol) return ["approved protocol"];
+  const missing = [];
+  if (Object.keys(evidence.protocolSteps).length < protocol.steps.length) missing.push("all protocol steps");
+  protocol.requiredFields.forEach((field) => {
+    const evidenceValue = evidence[field];
+    const value = evidenceValue !== undefined ? evidenceValue : form.get(field);
+    if (Array.isArray(value) ? value.length === 0 : !String(value || "").trim()) missing.push(humanize(field));
+  });
+  return unique(missing);
 }
 
 function buildModeData(form) {
@@ -1198,9 +1451,11 @@ function buildModeData(form) {
 }
 
 function updateEntryCompleteness() {
-  const ids = ["editorNotebook", "editorProject", "editorExperiment", "editorDate", "editorResearcher", "editorEntryTitle", "editorObjective", "editorProcedure", "editorConclusion", "editorRawData"];
+  const ids = ["editorNotebook", "editorProject", "editorExperiment", "editorDate", "editorResearcher", "editorEntryTitle", "editorRecordKey", "editorReplicateGroup", "editorSampleId", "editorObjective", "editorProcedure", "editorConclusion", "editorRawData"];
   const complete = ids.filter((id) => document.getElementById(id)?.value.trim()).length;
-  const percent = Math.round((complete / ids.length) * 100);
+  const steps = document.querySelectorAll("input[name='protocolStep']");
+  const checked = document.querySelectorAll("input[name='protocolStep']:checked").length;
+  const percent = Math.round(((complete + checked) / (ids.length + steps.length)) * 100);
   document.getElementById("entryCompleteness").textContent = `${percent}%`;
   document.getElementById("entryCompletenessBar").style.width = `${percent}%`;
 }
@@ -1263,13 +1518,40 @@ function renderMatrix() {
       <td>${formatNumber(record.measured?.modulus)}</td>
       <td>${formatRange(record.predicted?.tensileLow, record.predicted?.tensileHigh)}</td>
       <td>${formatNumber(record.measured?.tensile)}</td>
-      <td><span class="status-chip ${record.validation === "Validated" ? "status-success" : record.validation === "Partial" ? "status-warning" : ""}">${record.validation}</span></td>
+      <td><span class="status-chip ${record.validation === "Validated" ? "status-success" : record.validation === "Partial" ? "status-warning" : ""}">${record.validation}</span>${record.counts.IN_SILICO && !record.counts.REAL_LAB ? `<button class="text-action twin-action" type="button" data-promote-record="${escapeHtml(record.recordKey)}">Create real-lab twin</button>` : ""}</td>
     </tr>`;
   }).join("") : `<tr><td colspan="10">No linked records match these filters.</td></tr>`;
 
   if (!records.some((record) => record.recordKey === selectedMatrixRecordKey)) selectedMatrixRecordKey = records[0]?.recordKey || "";
   renderMatrixComparison(records.find((record) => record.recordKey === selectedMatrixRecordKey));
-  document.getElementById("protocolLibrary").innerHTML = state.protocols.map((protocol) => `<div class="protocol-row"><span class="mode-chip">${modeLabel(protocol.mode)}</span><div><strong>${escapeHtml(protocol.id)} · ${escapeHtml(protocol.title)}</strong><small>Version ${escapeHtml(protocol.version)} · ${escapeHtml(protocol.owner)}</small><p>${escapeHtml(protocol.fields.join(" · "))}</p></div></div>`).join("");
+  renderCharacterizationGrid(records);
+  document.getElementById("protocolLibrary").innerHTML = state.protocols.filter((protocol) => !protocol.archived).map((protocol) => `<div class="protocol-row"><span class="mode-chip">${modeLabel(protocol.mode)}</span><div><strong>${escapeHtml(protocol.id)} · ${escapeHtml(protocol.title)}</strong><small>Version ${escapeHtml(protocol.version)} · ${escapeHtml(protocol.owner)}</small><p>${escapeHtml(protocol.category)} · ${protocol.steps.length} controlled steps</p></div></div>`).join("");
+}
+
+function renderCharacterizationGrid(records) {
+  document.getElementById("characterizationGrid").innerHTML = records.map((record) => {
+    const entries = state.entries.filter((entry) => entry.recordKey === record.recordKey);
+    const statuses = Object.fromEntries(characterizationCategories.map((category) => [category, characterizationStatus(entries, category)]));
+    const nextCategory = characterizationCategories.find((category) => statuses[category] !== "complete");
+    return `<tr><td><strong>${escapeHtml(record.recordKey)}</strong><br><small>${escapeHtml(record.sampleSystem)}</small></td>${characterizationCategories.map((category) => `<td><span class="matrix-state state-${statuses[category]}">${statuses[category] === "complete" ? "Complete" : statuses[category] === "active" ? "In progress" : "Not addressed"}</span></td>`).join("")}<td>${nextCategory ? `<button class="text-action" type="button" data-view-link="protocols">Add ${escapeHtml(nextCategory)}</button>` : `<span class="status-chip status-success">Characterization complete</span>`}</td></tr>`;
+  }).join("");
+}
+
+function characterizationStatus(entries, category) {
+  const relevant = entries.filter((entry) => state.protocols.find((protocol) => protocol.id === entry.protocolId)?.category === category);
+  if (relevant.some((entry) => entry.locked)) return "complete";
+  if (relevant.length) return "active";
+  return "missing";
+}
+
+function promoteVirtualTwin(recordKey) {
+  const source = latestModeEntry(state.entries.filter((entry) => entry.recordKey === recordKey), "IN_SILICO");
+  if (!source) return;
+  prepareBlankEditor();
+  populateEditorSelects({ projectId: source.projectId, notebookId: source.notebookId, experimentId: source.experimentId, mode: "REAL_LAB", protocolId: "PROT-MECH-03" });
+  setField("editorProject", source.projectId); setField("editorNotebook", source.notebookId); setField("editorExperiment", source.experimentId); setField("editorMode", "REAL_LAB");
+  setField("editorRecordKey", source.recordKey); setField("editorRunNumber", 1); setField("editorReplicateGroup", "E1"); setField("editorSampleId", `${source.recordKey}-E1`); setField("editorTags", [...source.tags, "virtual-twin"].join(", ")); setField("editorProcessVariant", "3D print placeholder"); setField("editorSampleSystem", source.sampleSystem); setField("editorComposition", source.composition); setField("editorEntryTitle", `${source.sampleSystem} real-lab twin`); setField("editorObjective", `Validate predictions from ${source.id} using the approved real-lab protocol.`); setField("editorHypothesis", source.hypothesis);
+  populateProtocolSelect("REAL_LAB", "PROT-MECH-03"); updateModePanels("REAL_LAB"); renderProtocolExecution(); switchView("editor");
 }
 
 function buildMatrixRecords() {
@@ -1337,10 +1619,12 @@ function coSignEntry(entryId) {
   entry.status = "Locked";
   entry.reviewer = entry.reviewer || "Kabir Patel";
   entry.updatedAt = new Date().toISOString();
+  entry.reviewerSignature = { actor: entry.reviewer, timestamp: entry.updatedAt, method: "authenticated-prototype-session" };
   const experiment = getExperiment(entry.experimentId);
   experiment.status = "Accomplished";
   experiment.accomplishedDate = entry.date;
   experiment.updatedAt = entry.updatedAt;
+  state.tasks.filter((task) => task.experimentId === entry.experimentId && (!task.protocolId || task.protocolId === entry.protocolId)).forEach((task) => { task.status = "Complete"; task.progress = 100; });
   pushAudit("Kabir Patel", "Co-signed and locked entry", entry.id);
   persistState();
   selectedEntryId = entry.id;
@@ -1506,8 +1790,12 @@ function buildManifest(entry) {
     entry_mode: entry.mode,
     shared_record_id: entry.recordKey || null,
     run_number: entry.runNumber,
+    replicate_group: entry.replicateGroup || null,
+    sample_id: entry.sampleId || null,
     tags: entry.tags,
     protocol: entry.protocolId ? { protocol_id: entry.protocolId, version: entry.protocolVersion } : null,
+    protocol_steps: entry.protocolSteps,
+    processing_method: entry.processVariant || null,
     sample_system: entry.sampleSystem || null,
     composition_or_condition: entry.composition || null,
     mode_data: entry.modeData,
@@ -1533,6 +1821,8 @@ function buildManifest(entry) {
       ip_flag: entry.ipFlag,
       researcher_signed: entry.signed,
       reviewer_signed: entry.reviewed,
+      researcher_signature: entry.researcherSignature,
+      reviewer_signature: entry.reviewerSignature,
       locked: entry.locked,
     },
     lake_zone: entry.locked ? "gold_candidate" : entry.rawData.length ? "silver_candidate" : "bronze",
@@ -1608,9 +1898,16 @@ function getEntryByExperiment(experimentId) {
 function normalizeEntry(entry) {
   entry.recordKey ||= "";
   entry.runNumber ||= 1;
+  entry.replicateGroup ||= "";
+  entry.sampleId ||= "";
   entry.tags = Array.isArray(entry.tags) ? entry.tags : [];
   entry.protocolId ||= "";
   entry.protocolVersion ||= "";
+  entry.protocolSteps ||= {};
+  entry.processVariant ||= "";
+  entry.fileAssets = Array.isArray(entry.fileAssets) ? entry.fileAssets : [];
+  entry.researcherSignature ||= null;
+  entry.reviewerSignature ||= null;
   entry.sampleSystem ||= "";
   entry.composition ||= "";
   entry.modeData ||= {};
@@ -1647,6 +1944,18 @@ function formatRange(low, high) {
 
 function unique(values) {
   return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
+}
+
+function initials(value) {
+  return String(value || "?").split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
+}
+
+function slugify(value) {
+  return String(value || "").toLowerCase().replaceAll(/[^a-z0-9]+/g, "-").replaceAll(/^-|-$/g, "");
+}
+
+function humanize(value) {
+  return String(value || "").replace(/([A-Z])/g, " $1").replace(/^./, (letter) => letter.toUpperCase());
 }
 
 function nextId(prefix, rows) {

@@ -44,6 +44,10 @@
             <span class="nav-icon" aria-hidden="true">▦</span>
             Experiment matrix
           </button>
+          <button class="nav-tab" type="button" role="tab" aria-selected="false" data-view-target="protocols">
+            <span class="nav-icon" aria-hidden="true">☷</span>
+            Protocols
+          </button>
           <button class="nav-tab" type="button" role="tab" aria-selected="false" data-view-target="labs">
             <span class="nav-icon" aria-hidden="true">⌖</span>
             Labs
@@ -94,69 +98,42 @@
         </header>
 
         <section id="view-home" class="view is-active" data-view="home" role="tabpanel">
-          <div class="view-heading home-heading">
+          <div class="view-heading compact-heading">
             <div>
-              <p class="eyebrow">Friday, June 19</p>
-              <h2>Good morning. Here is what needs attention.</h2>
-              <p class="lede">A concise view of active research, notebook completion, and review work across the portfolio.</p>
+              <p class="eyebrow">Project plan</p>
+              <h2>Research schedule</h2>
+              <p class="lede">See what is happening, who owns it, and when it needs to be completed.</p>
             </div>
             <div class="heading-actions">
-              <button class="secondary-action" type="button" data-view-link="notebooks">Open notebooks</button>
-              <button class="primary-action" type="button" data-open-editor>New notebook entry</button>
+              <button class="secondary-action" type="button" id="todayButton">Today</button>
+              <button class="primary-action" type="button" id="toggleTaskForm">+ Add task</button>
             </div>
           </div>
 
-          <div id="homeKpis" class="kpi-grid"></div>
+          <form id="taskForm" class="panel task-form" hidden>
+            <div class="form-grid three-col">
+              <label>Task name<input name="title" required placeholder="e.g. Run DSC cycle" /></label>
+              <label>Project<select id="taskProject" name="projectId" required></select></label>
+              <label>Owner<input name="owner" required placeholder="Researcher" /></label>
+              <label>Start<input name="startDate" type="date" required /></label>
+              <label>Due<input name="dueDate" type="date" required /></label>
+              <label>Status<select name="status"><option>Not started</option><option>In progress</option><option>Blocked</option><option>Complete</option></select></label>
+            </div>
+            <label class="full-field">Notes<input name="notes" placeholder="Deliverable, dependency, or decision needed" /></label>
+            <div class="task-form-actions"><button class="secondary-action" type="button" id="cancelTask">Cancel</button><button class="primary-action" type="submit">Add to plan</button></div>
+          </form>
 
-          <div class="dashboard-grid">
-            <article class="panel span-two">
-              <div class="panel-heading">
-                <div>
-                  <p class="eyebrow">My work</p>
-                  <h3>Experiments and entries in motion</h3>
-                </div>
-                <button class="text-action" type="button" data-view-link="roadmap">View roadmap</button>
-              </div>
-              <div id="myWorkList" class="work-list"></div>
-            </article>
+          <article class="panel gantt-panel">
+            <div class="gantt-toolbar">
+              <div class="filter-row"><select id="ganttProjectFilter" aria-label="Filter schedule by project"></select><select id="ganttOwnerFilter" aria-label="Filter schedule by owner"></select><select id="ganttStatusFilter" aria-label="Filter schedule by status"><option value="all">All statuses</option><option>Not started</option><option>In progress</option><option>Blocked</option><option>Complete</option></select></div>
+              <div id="ganttSummary" class="gantt-summary"></div>
+            </div>
+            <div class="gantt-scroll"><div id="ganttChart" class="gantt-chart"></div></div>
+          </article>
 
-            <article class="panel attention-panel">
-              <div class="panel-heading">
-                <div>
-                  <p class="eyebrow">Review queue</p>
-                  <h3>Evidence requiring action</h3>
-                </div>
-                <button class="text-action" type="button" data-view-link="governance">Open queue</button>
-              </div>
-              <div id="attentionList" class="attention-list"></div>
-            </article>
-
-            <article class="panel span-two">
-              <div class="panel-heading">
-                <div>
-                  <p class="eyebrow">Portfolio progress</p>
-                  <h3>Accomplished by research group</h3>
-                </div>
-                <label class="compact-select">Sort
-                  <select id="homeSort">
-                    <option value="accomplished">Accomplished date</option>
-                    <option value="location">Location</option>
-                  </select>
-                </label>
-              </div>
-              <div id="groupProgress" class="bar-list"></div>
-            </article>
-
-            <article class="panel">
-              <div class="panel-heading">
-                <div>
-                  <p class="eyebrow">Locations</p>
-                  <h3>Work across labs</h3>
-                </div>
-                <button class="text-action" type="button" data-view-link="labs">All labs</button>
-              </div>
-              <div id="homeLabs" class="location-list"></div>
-            </article>
+          <div class="simple-home-grid">
+            <article class="panel"><div class="panel-heading"><div><p class="eyebrow">Today</p><h3>Assigned work</h3></div></div><div id="todayAssignments" class="assignment-list"></div></article>
+            <article class="panel"><div class="panel-heading"><div><p class="eyebrow">Coming up</p><h3>Milestones</h3></div></div><div id="upcomingMilestones" class="milestone-list"></div></article>
           </div>
         </section>
 
@@ -272,9 +249,12 @@
                 <div class="form-grid three-col context-link-grid">
                   <label>Shared record / matrix ID<input id="editorRecordKey" name="recordKey" placeholder="e.g. MIX-M002 or SAMPLE-042" /></label>
                   <label>Run number<input id="editorRunNumber" name="runNumber" type="number" min="1" value="1" /></label>
+                  <label>Replicate group<input id="editorReplicateGroup" name="replicateGroup" placeholder="e.g. E1 / E2 / E3" /></label>
+                  <label>Sample ID<input id="editorSampleId" name="sampleId" placeholder="Traceable physical or virtual sample" /></label>
                   <label>Tags<input id="editorTags" name="tags" placeholder="mechanical, validation, cluster-2a" /></label>
                   <label>Protocol<select id="editorProtocol" name="protocolId"></select></label>
                   <label>Protocol version<input id="editorProtocolVersion" name="protocolVersion" readonly /></label>
+                  <label>Processing method<select id="editorProcessVariant" name="processVariant"><option value="">Not applicable</option><option>3D print placeholder</option><option>Injection molding</option><option>Blow molding</option><option>Film extrusion</option><option>Virtual only</option></select></label>
                   <label>Material / sample system<input id="editorSampleSystem" name="sampleSystem" placeholder="General label shared across modes" /></label>
                 </div>
                 <label class="full-field">Composition, condition, or cohort<input id="editorComposition" name="composition" placeholder="e.g. PLA 79.5 wt% / TPS 19.5 wt% / enzyme 1 wt%" /></label>
@@ -306,6 +286,7 @@
                   <div class="mode-map-connector" aria-hidden="true">→</div>
                   <div class="mode-map-card" data-mode-card="BRIDGE"><span>C</span><div><strong>Bridge</strong><small>Prediction-to-validation comparison</small></div></div>
                 </div>
+                <div id="protocolExecution" class="protocol-execution"></div>
 
                 <div class="mode-panel" data-mode-panel="IN_SILICO">
                   <p class="mode-panel-label">Section A · Virtual / in-silico experiment</p>
@@ -391,6 +372,12 @@
                   <label>Analysis / code<input id="editorAnalysis" name="analysisFiles" placeholder="analysis.ipynb, report.html" /></label>
                   <label>Images / figures<input id="editorImages" name="imageFiles" placeholder="setup.png, figure-02.svg" /></label>
                 </div>
+                <div class="form-grid three-col file-upload-grid">
+                  <label>Upload raw files<input id="editorRawUploads" name="rawUploads" type="file" multiple /></label>
+                  <label>Upload analysis / code<input id="editorAnalysisUploads" name="analysisUploads" type="file" multiple /></label>
+                  <label>Upload images / charts<input id="editorImageUploads" name="imageUploads" type="file" multiple accept="image/*,.svg,.pdf" /></label>
+                </div>
+                <p class="field-note">Selected file metadata is registered in the prototype manifest; file contents remain on this device. Production deployment requires managed object storage.</p>
               </section>
 
               <section id="editor-governance" class="editor-section">
@@ -496,10 +483,26 @@
             </div>
           </article>
 
+          <article class="panel table-panel characterization-panel">
+            <div class="panel-heading"><div><p class="eyebrow">Completion control</p><h3>Characterization status</h3></div><span class="status-chip">Red → amber → green</span></div>
+            <div class="table-wrap"><table class="characterization-table"><thead><tr><th>Record</th><th>ROM prediction</th><th>Processing</th><th>Thermal / DSC</th><th>Mechanical</th><th>Composting</th><th>Bridge validation</th><th>Next action</th></tr></thead><tbody id="characterizationGrid"></tbody></table></div>
+          </article>
+
           <div class="matrix-detail-grid">
             <article class="panel"><div class="panel-heading"><div><p class="eyebrow">Property comparison</p><h3 id="matrixComparisonTitle">Select a matrix row</h3></div></div><div id="matrixComparison" class="property-comparison"></div></article>
             <article class="panel"><div class="panel-heading"><div><p class="eyebrow">Protocols</p><h3>Reusable experiment methods</h3></div></div><div id="protocolLibrary" class="protocol-list"></div></article>
           </div>
+        </section>
+
+        <section id="view-protocols" class="view" data-view="protocols" role="tabpanel" hidden>
+          <div class="view-heading compact-heading"><div><p class="eyebrow">Standard methods</p><h2>Protocols</h2><p class="lede">Build the step-by-step recipes that determine what researchers see and what counts as complete.</p></div><button class="primary-action" type="button" id="toggleProtocolForm">+ New protocol</button></div>
+          <form id="protocolForm" class="panel protocol-admin-form" hidden>
+            <div class="form-grid three-col"><label>Protocol ID<input name="id" required placeholder="PROT-..." /></label><label>Title<input name="title" required /></label><label>Version<input name="version" required placeholder="1.0" /></label><label>Mode<select name="mode"><option value="IN_SILICO">Virtual lab</option><option value="REAL_LAB">Real lab</option><option value="BRIDGE">Bridge</option></select></label><label>Category<select name="category"><option>Modeling</option><option>Processing</option><option>Thermal</option><option>Mechanical</option><option>Composting</option><option>Validation</option></select></label><label>Owner<input name="owner" required /></label></div>
+            <div class="form-grid two-col"><label>Required field keys<input name="requiredFields" value="recordKey, sampleId, replicateGroup, rawData" /></label><label>Acceptance criteria<input name="acceptanceCriteria" placeholder="Limits, units, tolerances, or decision rule" /></label></div>
+            <label class="full-field">Steps<textarea name="steps" class="large-textarea" required placeholder="One step per line. Include units in [brackets]. Add ! at the start for a warning. Example:&#10;Confirm instrument calibration&#10;Record sample mass [g]&#10;! Wear thermal gloves above 80 C"></textarea></label>
+            <div class="task-form-actions"><button class="secondary-action" type="button" id="cancelProtocol">Cancel</button><button class="primary-action" type="submit">Save protocol</button></div>
+          </form>
+          <div id="protocolAdminList" class="protocol-admin-grid"></div>
         </section>
 
         <section id="view-labs" class="view" data-view="labs" role="tabpanel" hidden>
@@ -535,6 +538,7 @@
               <h2>Data, review, and security</h2>
               <p class="lede">Review gates, data-lake readiness, lineage, and the controls required for regulated research records.</p>
             </div>
+            <div class="heading-actions"><button class="secondary-action" type="button" id="exportCsv">Export matrix CSV</button><button class="primary-action" type="button" id="exportJson">Export research package</button></div>
           </div>
 
           <div class="governance-grid">
