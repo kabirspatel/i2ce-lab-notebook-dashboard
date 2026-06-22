@@ -2222,6 +2222,321 @@ tbody tr:hover {
   color: var(--muted);
 }
 
+.intro-view {
+  padding-top: 18px;
+}
+
+.notebook-intro-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 138px minmax(0, 1fr) 270px;
+  gap: 28px;
+  align-items: center;
+  overflow: hidden;
+  padding: clamp(28px, 4vw, 52px);
+  border: 1px solid #c8d7dc;
+  border-radius: 24px;
+  color: #f7fbfc;
+  background:
+    radial-gradient(circle at 74% 18%, rgba(131, 190, 182, 0.2), transparent 27%),
+    linear-gradient(135deg, #1d3442 0%, #294f60 64%, #356878 100%);
+  box-shadow: 0 22px 55px rgba(31, 57, 69, 0.16);
+}
+
+.notebook-intro-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image: linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(90deg, transparent, #000 70%);
+}
+
+.intro-logo-card,
+.intro-hero-copy,
+.intro-focus-card {
+  position: relative;
+  z-index: 1;
+}
+
+.intro-logo-card {
+  display: grid;
+  place-items: center;
+  padding: 13px;
+  border: 1px solid rgba(255,255,255,.65);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 16px 35px rgba(8, 27, 36, 0.24);
+}
+
+.intro-logo-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.intro-hero-copy .eyebrow {
+  color: #b7d3dc;
+}
+
+.intro-hero-copy h2 {
+  max-width: 780px;
+  margin: 8px 0 14px;
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-size: clamp(2rem, 3.7vw, 3.6rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+}
+
+.intro-hero-copy > p:last-of-type {
+  max-width: 720px;
+  margin: 0;
+  color: #d6e5e9;
+  line-height: 1.65;
+}
+
+.intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.notebook-intro-hero .primary-action {
+  color: var(--nav-deep);
+  background: #e2eef1;
+}
+
+.notebook-intro-hero .secondary-action {
+  color: #eff7f8;
+  border-color: rgba(255,255,255,.34);
+  background: rgba(255,255,255,.08);
+}
+
+.intro-focus-card {
+  padding: 20px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 17px;
+  background: rgba(9, 31, 40, 0.24);
+  backdrop-filter: blur(8px);
+}
+
+.intro-focus-card span {
+  display: block;
+  margin-bottom: 9px;
+  color: #a9c7d0;
+  font-size: .65rem;
+  font-weight: 900;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+.intro-focus-card strong {
+  display: block;
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+.intro-focus-card p {
+  margin: 10px 0 0;
+  color: #cbdde2;
+  font-size: .82rem;
+  line-height: 1.55;
+}
+
+.intro-section {
+  padding: 58px 2px 10px;
+}
+
+.intro-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 30px;
+  margin-bottom: 22px;
+}
+
+.intro-section-heading h3 {
+  margin: 0;
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-size: clamp(1.7rem, 2.6vw, 2.55rem);
+  font-weight: 600;
+  letter-spacing: -.035em;
+}
+
+.intro-section-heading > p {
+  max-width: 520px;
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.intro-step-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.intro-step {
+  display: grid;
+  align-content: start;
+  min-height: 235px;
+  padding: 22px;
+  color: var(--ink);
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: rgba(255,255,255,.88);
+  box-shadow: var(--shadow);
+  transition: transform 180ms ease, border-color 180ms ease;
+}
+
+.intro-step:hover {
+  transform: translateY(-3px);
+  border-color: #9db6c0;
+}
+
+.intro-step > span {
+  width: 36px;
+  padding-bottom: 8px;
+  color: var(--blue);
+  border-bottom: 2px solid #a9c7d1;
+  font-size: .72rem;
+  font-weight: 900;
+}
+
+.intro-step strong {
+  margin-top: 24px;
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-size: 1.22rem;
+}
+
+.intro-step small {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: .78rem;
+  line-height: 1.5;
+}
+
+.intro-step b {
+  align-self: end;
+  margin-top: 22px;
+  color: var(--blue-strong);
+  font-size: .72rem;
+}
+
+.intro-record-section {
+  margin-top: 50px;
+  padding: 38px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: #f8fbfb;
+}
+
+.record-flow {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr);
+  gap: 8px;
+  align-items: stretch;
+}
+
+.record-flow article {
+  padding: 20px;
+  border: 1px solid #cfdee2;
+  border-radius: 15px;
+  background: #fff;
+}
+
+.record-flow article > span {
+  display: block;
+  color: var(--blue);
+  font-size: .65rem;
+  font-weight: 900;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.record-flow article strong,
+.record-flow article small {
+  display: block;
+}
+
+.record-flow article strong {
+  margin-top: 9px;
+  font-size: .96rem;
+}
+
+.record-flow article small {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: .73rem;
+  line-height: 1.45;
+}
+
+.record-flow > i {
+  display: grid;
+  place-items: center;
+  color: #7b9aa6;
+  font-style: normal;
+}
+
+.intro-mode-section {
+  padding-bottom: 60px;
+}
+
+.intro-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.intro-mode-grid article {
+  display: flex;
+  gap: 14px;
+  padding: 21px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: rgba(255,255,255,.78);
+}
+
+.intro-mode-grid strong {
+  font-size: .92rem;
+}
+
+.intro-mode-grid p {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: .76rem;
+  line-height: 1.5;
+}
+
+.mode-dot {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  margin-top: 3px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px rgba(85,125,143,.1);
+}
+
+.mode-dot.virtual { background: #557d8f; }
+.mode-dot.real { background: #4f826d; }
+.mode-dot.combined { background: #786f89; }
+
+.intro-prototype-note {
+  margin: 16px 0 0;
+  padding: 13px 16px;
+  color: #795c38;
+  border: 1px solid #ead8be;
+  border-radius: 11px;
+  background: #faf3e7;
+  font-size: .74rem;
+}
+
 @media (max-width: 1280px) {
   .kpi-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2233,6 +2548,14 @@ tbody tr:hover {
 
   .entry-reader {
     padding-inline: 24px;
+  }
+
+  .notebook-intro-hero {
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+
+  .intro-focus-card {
+    grid-column: 1 / -1;
   }
 }
 
@@ -2304,6 +2627,23 @@ tbody tr:hover {
   .editor-layout {
     grid-template-columns: 165px minmax(0, 1fr);
   }
+
+  .intro-step-grid,
+  .intro-mode-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .intro-mode-grid article:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .record-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .record-flow > i {
+    display: none;
+  }
 }
 
 @media (max-width: 900px) {
@@ -2370,6 +2710,11 @@ tbody tr:hover {
   .matrix-flow > b {
     transform: rotate(90deg);
   }
+
+  .intro-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }
 
 @media (max-width: 720px) {
@@ -2415,6 +2760,31 @@ tbody tr:hover {
   .view-heading {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .notebook-intro-hero {
+    grid-template-columns: 82px minmax(0, 1fr);
+    gap: 20px;
+    padding: 25px;
+  }
+
+  .intro-hero-copy h2 {
+    font-size: clamp(1.8rem, 8vw, 2.6rem);
+  }
+
+  .intro-step-grid,
+  .intro-mode-grid,
+  .record-flow {
+    grid-template-columns: 1fr;
+  }
+
+  .intro-mode-grid article:last-child {
+    grid-column: auto;
+  }
+
+  .intro-record-section {
+    margin-top: 42px;
+    padding: 25px 18px;
   }
 
   .heading-actions,
@@ -2540,6 +2910,18 @@ tbody tr:hover {
 }
 
 @media (max-width: 460px) {
+  .notebook-intro-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .intro-logo-card {
+    width: 88px;
+  }
+
+  .intro-focus-card {
+    grid-column: auto;
+  }
+
   .brand-mark {
     width: 36px;
     height: 36px;

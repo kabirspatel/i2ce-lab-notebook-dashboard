@@ -572,6 +572,7 @@ seedState.tasks = [
 const characterizationCategories = ["Modeling", "Processing", "Thermal", "Mechanical", "Composting", "Validation"];
 
 const pageTitles = {
+  intro: "Introduction",
   home: "Home",
   notebooks: "Notebooks",
   editor: "Notebook entry",
@@ -584,7 +585,7 @@ const pageTitles = {
 };
 
 let state = loadState();
-let activeView = "home";
+let activeView = "intro";
 let selectedNotebookId = "all";
 let selectedEntryId = state.entries[0]?.id || "";
 let amendmentSourceId = "";

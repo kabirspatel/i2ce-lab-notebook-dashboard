@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#213746" />
     <title>I2CE Research Notebook</title>
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="icon" type="image/png" href="./assets/i2ce-lab-logo.png" />
+    <link rel="stylesheet" href="./styles.css?v=20260622-intro" />
   </head>
   <body>
     <div class="app-shell">
@@ -24,7 +25,11 @@
         </button>
 
         <nav class="nav-tabs" role="tablist" aria-label="Workspace sections">
-          <button class="nav-tab is-active" type="button" role="tab" aria-selected="true" data-view-target="home">
+          <button class="nav-tab is-active" type="button" role="tab" aria-selected="true" data-view-target="intro">
+            <span class="nav-icon" aria-hidden="true">00</span>
+            Introduction
+          </button>
+          <button class="nav-tab" type="button" role="tab" aria-selected="false" data-view-target="home">
             <span class="nav-icon" aria-hidden="true">⌂</span>
             Home
           </button>
@@ -79,7 +84,7 @@
         <header class="topbar">
           <div>
             <p class="breadcrumb">I2CE / Research portfolio</p>
-            <h1 id="pageTitle">Home</h1>
+            <h1 id="pageTitle">Introduction</h1>
           </div>
           <div class="topbar-actions">
             <label class="global-search">
@@ -97,7 +102,69 @@
           </div>
         </header>
 
-        <section id="view-home" class="view is-active" data-view="home" role="tabpanel">
+        <section id="view-intro" class="view intro-view is-active" data-view="intro" role="tabpanel">
+          <article class="notebook-intro-hero">
+            <div class="intro-logo-card"><img src="assets/i2ce-lab-logo.png" alt="I2CE Industry Innovation and Circular Economy lab"></div>
+            <div class="intro-hero-copy">
+              <p class="eyebrow">I2CE Lab Notebook Dashboard</p>
+              <h2>Plan the work. Record the evidence. Preserve the research memory.</h2>
+              <p>The shared notebook connects project tasks, virtual and real experiments, protocols, files, decisions, and review status in one traceable record that can later feed the I2CE data lake.</p>
+              <div class="intro-actions">
+                <button class="primary-action" type="button" data-view-link="notebooks">Open notebooks</button>
+                <button class="secondary-action" type="button" data-open-editor>Create an entry</button>
+              </div>
+            </div>
+            <div class="intro-focus-card">
+              <span>Dashboard focus</span>
+              <strong>Research execution and documentation</strong>
+              <p>Use this workspace when work must be planned, performed, documented, reviewed, and made reusable across projects.</p>
+            </div>
+          </article>
+
+          <section class="intro-section" aria-labelledby="introStartTitle">
+            <div class="intro-section-heading">
+              <div><p class="eyebrow">How to use the dashboard</p><h3 id="introStartTitle">One connected path through the work</h3></div>
+              <p>Move through these steps as the experiment develops. Each step links to the same project and research record.</p>
+            </div>
+            <div class="intro-step-grid">
+              <button class="intro-step" type="button" data-view-link="home"><span>01</span><strong>Plan</strong><small>Assign tasks, owners, dates, and milestones on the project schedule.</small><b>Open project plan →</b></button>
+              <button class="intro-step" type="button" data-view-link="notebooks"><span>02</span><strong>Open the notebook</strong><small>Find the project notebook and review its current pages, evidence, and status.</small><b>Browse notebooks →</b></button>
+              <button class="intro-step" type="button" data-view-link="protocols"><span>03</span><strong>Run and record</strong><small>Use a controlled protocol and capture virtual, real-lab, or combined experiment data.</small><b>Open protocols →</b></button>
+              <button class="intro-step" type="button" data-view-link="governance"><span>04</span><strong>Review and reuse</strong><small>Co-sign records, check lineage, and prepare machine-readable data packages.</small><b>Open data &amp; review →</b></button>
+            </div>
+          </section>
+
+          <section class="intro-section intro-record-section" aria-labelledby="introRecordTitle">
+            <div class="intro-section-heading">
+              <div><p class="eyebrow">Common research record</p><h3 id="introRecordTitle">Capture once, connect everywhere</h3></div>
+              <p>The notebook is the evidence spine. Consistent context and tags make each entry usable in planning, comparison, review, and future visualization.</p>
+            </div>
+            <div class="record-flow" aria-label="Connected notebook data flow">
+              <article><span>Context</span><strong>Project + owner</strong><small>Purpose, location, task, and experiment identity</small></article>
+              <i aria-hidden="true">→</i>
+              <article><span>Execution</span><strong>Virtual + real lab</strong><small>Protocol versions, conditions, observations, and files</small></article>
+              <i aria-hidden="true">→</i>
+              <article><span>Meaning</span><strong>Results + decisions</strong><small>Structured outcomes, deviations, conclusions, and tags</small></article>
+              <i aria-hidden="true">→</i>
+              <article><span>Memory</span><strong>Review + data lake</strong><small>Signatures, provenance, manifests, and reusable datasets</small></article>
+            </div>
+          </section>
+
+          <section class="intro-section intro-mode-section" aria-labelledby="introModesTitle">
+            <div class="intro-section-heading">
+              <div><p class="eyebrow">Dual-mode notebook</p><h3 id="introModesTitle">Modeling and laboratory work stay interconnected</h3></div>
+              <button class="secondary-action" type="button" data-view-link="matrix">View experiment matrix</button>
+            </div>
+            <div class="intro-mode-grid">
+              <article><span class="mode-dot virtual"></span><div><strong>Virtual experiment</strong><p>Store model assumptions, configurations, versions, predicted values, and generated artifacts.</p></div></article>
+              <article><span class="mode-dot real"></span><div><strong>Real-lab experiment</strong><p>Record samples, materials, instruments, conditions, raw data, images, and observations.</p></div></article>
+              <article><span class="mode-dot combined"></span><div><strong>Combined evidence</strong><p>Link predictions to measured results using shared record keys, sections, and tags for comparison.</p></div></article>
+            </div>
+            <p class="intro-prototype-note"><strong>Prototype notice:</strong> This static dashboard demonstrates workflows with local browser data. Do not enter PHI, clinical, confidential, or regulated research data.</p>
+          </section>
+        </section>
+
+        <section id="view-home" class="view" data-view="home" role="tabpanel" hidden>
           <div class="view-heading compact-heading">
             <div>
               <p class="eyebrow">Project plan</p>
@@ -569,6 +636,6 @@
     </div>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <script src="./app.js"></script>
+    <script src="./app.js?v=20260622-intro"></script>
   </body>
 </html>
